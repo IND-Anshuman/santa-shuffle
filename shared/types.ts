@@ -1,32 +1,15 @@
-/**
- * shared/types.ts — the contracts every track imports.
- *
- * LOCKED on Thu AM (technical-plan.md "Interface contracts"). Changing a shape here
- * is a breaking change for C1 (schema), C2 (functions) and C3 (frontend) at once:
- * announce before editing.
- *
- * Rule for this whole folder: pure data + pure functions. No AWS SDK, no React,
- * no node-only APIs. Randomness is injected (see Rng).
- */
-
-export type MemberId = string; // a uuid (Cognito sub or a per-circle member id)
+export type MemberId = string;
 export type CircleId = string;
 
-/** Secure int in [0, maxExclusive). crypto.randomInt in Lambda; seeded PRNG in tests. */
 export type Rng = (maxExclusive: number) => number;
 
 export type CircleStatus = "open" | "drawing" | "drawn" | "failed" | "revealed";
 export type HealMode = "splice" | "ripple" | "full";
 
-/** An unordered blocked pair (public rule or veto). Blocks BOTH directions. */
 export interface BlockedPair {
   a: MemberId;
   b: MemberId;
 }
-
-// ---------------------------------------------------------------------------
-// Solver (shared/solver) — technical-plan.md §6
-// ---------------------------------------------------------------------------
 
 export interface SolveInput {
   members: MemberId[];
@@ -35,7 +18,6 @@ export interface SolveInput {
   rng: Rng;
 }
 
-/** giver -> recipient, total over all members. */
 export type Assignment = Map<MemberId, MemberId>;
 
 export interface SolveOk {
@@ -43,55 +25,64 @@ export interface SolveOk {
   assignment: Assignment;
 }
 
-/** Returned when no perfect matching exists; feeds the why-not explainer (§7). */
 export interface SolveFail {
   ok: false;
-  /** Givers whose allowed recipients are too few (the Hall violator set S). */
   blockers: MemberId[];
 }
 
 export type SolveResult = SolveOk | SolveFail;
 
-// ---------------------------------------------------------------------------
-// Heal (shared/heal) — technical-plan.md §10
-// ---------------------------------------------------------------------------
+export interface Veto {
+  by: MemberId;
+  against: MemberId;
+}
+
+export interface DiagnoseInput {
+  members: MemberId[];
+  rules: BlockedPair[];
+  vetoes: Veto[];
+  noSwaps: boolean;
+}
+
+export interface Diagnosis {
+  cause: "rules" | "swaps" | "private";
+  givers: number;
+  recipients: number;
+  fixes: BlockedPair[];
+  relax: MemberId[];
+}
 
 export interface HealInput {
-  assignment: Assignment; // current full assignment
-  leaving: MemberId; // X, the dropout
+  assignment: Assignment;
+  leaving: MemberId;
   mode: HealMode;
   blocked: BlockedPair[];
   noSwaps: boolean;
-  bought: Set<MemberId>; // members who ticked "I've bought it" — never decoys
+  bought: Set<MemberId>;
   rng: Rng;
 }
 
 export interface HealResult {
-  assignment: Assignment; // new full assignment over remaining members
-  changed: MemberId[]; // givers whose recipient changed (= notifiedIds)
-  mode: HealMode; // mode actually used (may downgrade ripple -> splice -> full)
-  weak: boolean; // true when < 6 active members remain (thin cover)
-}
-
-export interface HealPreview {
-  notified: number; // k + 1
-  cover: string; // e.g. "1 in 3"
+  assignment: Assignment;
+  changed: MemberId[];
+  mode: HealMode;
   weak: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Receipt (shared/receipt) — technical-plan.md §11. Runs in Node AND the browser.
-// ---------------------------------------------------------------------------
+export interface HealPreview {
+  notified: number;
+  cover: string;
+  weak: boolean;
+  mode: HealMode;
+}
 
-/** One opened pairing, revealed on reveal night. */
 export interface RevealedPair {
   giver: MemberId;
   recipient: MemberId;
-  salt: string; // 32 random bytes, hex
+  salt: string;
 }
 
-/** A single published commitment = SHA-256(circleId | giverId | recipientId | salt). */
-export type Commitment = string; // hex
+export type Commitment = string;
 
 export interface Receipt {
   version: number;
@@ -99,7 +90,7 @@ export interface Receipt {
   commitments: Commitment[];
   prevRoot: Commitment | null;
   changedCount: number;
-  createdAt: string; // ISO
+  createdAt: string;
 }
 
 export interface VerifyResult {
