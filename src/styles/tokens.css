@@ -1,0 +1,13 @@
+:root {
+  --night: #14182b;
+  --paper: #fbf6ec;
+  --cranberry: #b3263e;
+  --pine: #1f5b4a;
+  --marigold: #f2a93b;
+
+  --font-heading: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+
+  --radius: 14px;
+  --space: 16px;
+}

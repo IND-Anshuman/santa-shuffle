@@ -12,3 +12,4 @@ coverage/
 *.log
 .vscode/
 .idea/
+*.tsbuildinfo
