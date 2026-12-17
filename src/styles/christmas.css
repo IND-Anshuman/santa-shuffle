@@ -1,0 +1,816 @@
+/* ---------- reindeer ---------- */
+.deer {
+  animation: deer-bob 0.62s ease-in-out infinite alternate;
+}
+
+.leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: gallop 0.62s ease-in-out infinite;
+}
+
+.leg--far {
+  animation-name: gallop-far;
+}
+
+.rudolph-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 1.1s ease-in-out infinite alternate;
+}
+
+.trail circle {
+  animation: twinkle 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes deer-bob {
+  from {
+    transform: translateY(-1.5px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes gallop {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+  50% {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes gallop-far {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50% {
+    transform: rotate(44deg);
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.6;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- night sky ---------- */
+.sky {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  isolation: isolate;
+}
+
+.sky--bleed {
+  margin: -4px -16px 8px;
+}
+
+.sky__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.sky__content {
+  position: relative;
+  padding: 30px 20px 0;
+}
+
+.star {
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.sky__sleigh {
+  animation: sky-fly 15s linear infinite;
+  animation-delay: 0.6s;
+  transform: translate(-200px, 120px);
+}
+
+.sky__sleigh-bob {
+  animation: bob 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes sky-fly {
+  0% {
+    transform: translate(-160px, 150px);
+  }
+  70% {
+    transform: translate(460px, 40px);
+  }
+  100% {
+    transform: translate(460px, 40px);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+.smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke 3.6s ease-out infinite;
+  opacity: 0;
+}
+
+.smoke circle:nth-child(2) {
+  animation-delay: 1.2s;
+}
+
+.smoke circle:nth-child(3) {
+  animation-delay: 2.4s;
+}
+
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 18px) scale(0.5);
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -10px) scale(1.4);
+  }
+}
+
+.window {
+  animation: flicker 3s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0.95;
+  }
+}
+
+.snow--sky {
+  z-index: 0;
+  opacity: 0.9;
+}
+
+/* sign-in sky */
+.signin__sky .sky__content {
+  padding: 56px 22px 0;
+}
+
+.signin__sky h1 {
+  font-size: 2.75rem;
+  line-height: 1.02;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  margin: 14px 0 10px;
+  text-shadow: 0 2px 12px rgba(5, 10, 30, 0.5);
+}
+
+.signin__sky p {
+  max-width: 28ch;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: var(--step-1);
+}
+
+.signin__sky p strong {
+  color: #fff;
+}
+
+/* home sky */
+.home-sky h1 {
+  font-size: 1.875rem;
+  text-shadow: 0 2px 12px rgba(5, 10, 30, 0.5);
+}
+
+.home-sky__line {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--step--1);
+  margin: 4px 0 14px;
+}
+
+/* ---------- countdown ---------- */
+.countdown {
+  display: flex;
+  gap: 8px;
+}
+
+.countdown__cell {
+  display: grid;
+  justify-items: center;
+  min-width: 54px;
+  padding: 6px 8px 5px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(2px);
+}
+
+.countdown__digits {
+  display: block;
+  height: 1.6rem;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.6rem;
+}
+
+.countdown__digits > span {
+  display: block;
+}
+
+.countdown__label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.countdown__merry {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #ffd166;
+}
+
+/* ---------- fairy lights ---------- */
+.lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -17px;
+  width: 100%;
+  height: 22px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bulb {
+  animation: bulb 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes bulb {
+  from {
+    opacity: 0.45;
+    filter: none;
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+}
+
+/* ---------- gifts ---------- */
+.gift {
+  display: block;
+  overflow: visible;
+}
+
+.gift-pile {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: -14px auto 20px;
+  min-height: 40px;
+}
+
+.gift-pile__item {
+  display: block;
+}
+
+.gift-pile__ghost {
+  width: 28px;
+  height: 26px;
+  margin-bottom: 2px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 3px;
+}
+
+.gift-pile__caption {
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  margin: -14px 0 18px;
+}
+
+/* ---------- burst ---------- */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.burst__bit {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  display: block;
+}
+
+/* ---------- sleigh over the draw ring ---------- */
+.ring {
+  isolation: isolate;
+}
+
+.flyby {
+  position: absolute;
+  left: -20%;
+  top: -4%;
+  width: 140%;
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.flyby__path {
+  animation: ring-fly 4.2s linear infinite;
+}
+
+.flyby__bob {
+  animation: bob 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes ring-fly {
+  from {
+    transform: translate(-300px, 40px) scale(0.34);
+  }
+  to {
+    transform: translate(330px, -10px) scale(0.34);
+  }
+}
+
+/* ---------- Santa hat on the stamp ---------- */
+.santa-head__stamp .santa-hat {
+  position: absolute;
+  top: -30px;
+  left: -22px;
+  transform: rotate(-20deg);
+  z-index: 2;
+  animation: hat-wiggle 3.2s ease-in-out infinite;
+  transform-origin: 70% 90%;
+}
+
+@keyframes hat-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(-20deg);
+  }
+  80% {
+    transform: rotate(-12deg);
+  }
+  90% {
+    transform: rotate(-24deg);
+  }
+}
+
+/* ---------- progressive entrances ---------- */
+.circle-list > li,
+.tiles > *,
+.wish-list > li,
+.members > li,
+.checks > li,
+.modes > .mode,
+.page__main > .card,
+.page__main > section.card {
+  animation: rise 520ms var(--ease-out) both;
+}
+
+.circle-list > li:nth-child(2),
+.tiles > :nth-child(2),
+.wish-list > li:nth-child(2),
+.members > li:nth-child(2),
+.checks > li:nth-child(2),
+.modes > .mode:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.circle-list > li:nth-child(3),
+.tiles > :nth-child(3),
+.wish-list > li:nth-child(3),
+.members > li:nth-child(3),
+.checks > li:nth-child(3),
+.modes > .mode:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.circle-list > li:nth-child(n + 4),
+.tiles > :nth-child(n + 4),
+.wish-list > li:nth-child(n + 4),
+.members > li:nth-child(n + 4),
+.checks > li:nth-child(n + 4) {
+  animation-delay: 240ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Primary buttons get a slow candy-cane shimmer. */
+.btn--primary:not(:disabled) {
+  background-image: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.18) 45%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  animation: shimmer 4.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  55% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky__sleigh {
+    animation: none;
+    transform: translate(150px, 70px);
+  }
+  .flyby,
+  .smoke,
+  .snow {
+    display: none;
+  }
+  .btn--primary:not(:disabled) {
+    background-image: none;
+  }
+}
+
+.draw-stage {
+  position: relative;
+}
+
+.burst-anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.burst-anchor .burst {
+  top: 50%;
+}
+
+/* Top bar: night sky with snow, fairy lights hanging below. */
+.topbar {
+  background-color: #0f1b38;
+}
+
+.topbar .badge {
+  box-shadow: 0 0 0 2px #0f1b38;
+}
+
+.page__main {
+  padding-top: 20px;
+}
+
+/* ---------- journey tracker ---------- */
+.journey {
+  margin: 16px 0 6px;
+}
+
+.journey__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.journey__rail {
+  position: absolute;
+  top: 15px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.journey__fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--pine) 0 8px, #2f7a5f 8px 16px);
+}
+
+.journey__stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.journey__dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-muted);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.journey__stop--done .journey__dot {
+  background: var(--pine);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.journey__stop--now .journey__dot {
+  background: var(--paper);
+  color: var(--cranberry);
+  box-shadow: inset 0 0 0 2px var(--cranberry), 0 0 0 4px var(--cranberry-tint);
+  animation: now-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes now-pulse {
+  50% {
+    box-shadow: inset 0 0 0 2px var(--cranberry), 0 0 0 7px rgba(179, 38, 62, 0.08);
+  }
+}
+
+.journey__label {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.journey__stop--now .journey__label {
+  color: var(--cranberry);
+}
+
+.journey__stop--done .journey__label {
+  color: var(--pine);
+}
+
+.journey__next {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* compact bar on postcards */
+.journey-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--paper-line);
+}
+
+.journey-bar__segs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.journey-bar__seg {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.journey-bar__seg.is-now {
+  background: var(--cranberry-tint);
+}
+
+.journey-bar__seg.is-now::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--cranberry);
+  border-radius: 3px;
+  animation: seek 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes seek {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.journey-bar__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--pine);
+  transform-origin: left;
+}
+
+.journey-bar__text {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.journey-bar__text .num {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- wizard ---------- */
+.wizard__progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.wizard__seg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.wizard__seg-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--cranberry) 0 7px, #d23a54 7px 14px);
+  transform-origin: left;
+}
+
+.wizard__count {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.wizard__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.wizard__actions .btn--secondary {
+  flex: none;
+}
+
+.wizard__preview {
+  margin-bottom: 8px;
+}
+
+.wizard__preview .postcard__meta {
+  max-width: calc(100% - 56px);
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.pick {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 6px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: center;
+  transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), background-color var(--t-fast);
+}
+
+.pick:hover {
+  border-color: var(--ink-muted);
+  transform: translateY(-2px);
+}
+
+.pick.is-on {
+  border-color: var(--cranberry);
+  background: #fdf5f6;
+  box-shadow: inset 0 0 0 1px var(--cranberry);
+}
+
+.pick.is-on .gift {
+  animation: gift-hop 0.5s var(--ease-out);
+}
+
+@keyframes gift-hop {
+  40% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+}
+
+.pick__day {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cranberry);
+}
+
+/* ---------- ship-by ---------- */
+.shipby {
+  margin: -4px 0 16px;
+}
+
+.shipby__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.shipby__text {
+  font-weight: 650;
+  font-size: var(--step--1);
+}
+
+.shipby__pct {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.shipby__track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.shipby__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--pine);
+}
+
+.shipby--soon .shipby__fill {
+  background: var(--marigold);
+}
+
+.shipby--urgent .shipby__fill {
+  background: var(--cranberry);
+}
+
+.shipby--urgent .shipby__text {
+  color: var(--cranberry);
+}
+
+.shipby--done .shipby__text {
+  color: var(--pine);
+}
