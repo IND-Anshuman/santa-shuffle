@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "shared", "tests", "amplify_outputs.d.ts"]
+  "include": ["src", "shared", "amplify_outputs.d.ts"]
 }

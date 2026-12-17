@@ -1,10 +1,10 @@
-/**
- * DrawCircle step 1: Validate. Owner: C2.
- * Fails if < 3 active members or status != 'drawing'. Input/output: { circleId, version }.
- */
-import { log } from "../_common/log";
+import { FEWEST_TO_DRAW } from "../../../shared/api";
+import { circleRow, participants, refuse, task } from "../_common";
 
-export const handler = async (event: { circleId: string; version: number }) => {
-  log({ step: "draw.validate", circleId: event.circleId });
-  throw new Error("TODO(C2): validate >=3 active members, status==='drawing' (§9)");
-};
+export const handler = task("draw.validate", async ({ circleId, version }) => {
+  const circle = await circleRow(circleId);
+  if (circle?.status !== "drawing" || circle.drawVersion !== version) return refuse("stale_run");
+  const members = (await participants(circleId)).length;
+  if (members < FEWEST_TO_DRAW) return refuse("too_few_members");
+  return { circleId, version, counts: { members } };
+});

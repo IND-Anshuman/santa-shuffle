@@ -1,10 +1,19 @@
-/**
- * DrawCircle step 5: Notify. Owner: C2.
- * Writes one in-app Notice row per member ("Your envelope is ready"). No names. §9.
- */
-import { log } from "../_common/log";
+import { changeCircle, circleRow, notice, settle, task, transact } from "../_common";
 
-export const handler = async (event: { circleId: string; version: number }) => {
-  log({ step: "draw.notify", circleId: event.circleId });
-  throw new Error("TODO(C2): write envelope_ready Notice per member (§9)");
-};
+export const handler = task("workflow.notify", ({ circleId, version }) =>
+  settle(async () => {
+    const circle = await circleRow(circleId);
+    const { unsent } = circle ?? {};
+    if (!circle || unsent?.version !== version) return { circleId, version };
+    const kind = unsent.kind === "draw" ? "envelope_ready" : "recipient_changed";
+    await transact([
+      changeCircle(circleId, {
+        drop: ["unsent"],
+        when: "#unsent.#version = :version",
+        values: { version },
+      }),
+      ...unsent.notify.map((userId) => notice(circle, userId, kind, version)),
+    ]);
+    return { circleId, version, counts: { notified: unsent.notify.length } };
+  }),
+);

@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', '.amplify', 'amplify_outputs.json', 'node_modules'] },
+  { ignores: ['dist', 'coverage', '.amplify', 'amplify_outputs.json', 'node_modules'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
@@ -32,6 +32,23 @@ export default tseslint.config(
     files: ['amplify/functions/**/*.ts'],
     rules: {
       'no-console': 'error',
+    },
+  },
+  {
+    files: ['amplify/functions/_common/log.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
+    files: ['amplify/functions/**/*.ts', 'shared/**/*.ts', 'tests/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.app.json', './tsconfig.test.json', './amplify/tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
     },
   },
 );

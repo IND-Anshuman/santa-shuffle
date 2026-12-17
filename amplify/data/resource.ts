@@ -36,17 +36,19 @@ const schema = a
         expiresAt: a.integer(), // TTL from day one (§3)
       })
       // Circle is read-only from the client; memberIds change only via join/leave mutations.
+      .disableOperations(["mutations"])
       .authorization((allow) => [allow.ownersDefinedIn("memberIds").to(["read"])]),
 
     Wishlist: a
       .model({
         circleId: a.id().required(),
+        owner: a.string().required(),
         items: a.json(), // [{ title, link?, note? }]
         neverBuy: a.string().array(),
         expiresAt: a.integer(),
       })
       .identifier(["circleId", "owner"])
-      .authorization((allow) => [allow.owner()]), // the only thing a client writes directly
+      .authorization((allow) => [allow.owner().identityClaim("sub")]), // the only thing a client writes directly
 
     Receipt: a
       .model({
@@ -107,6 +109,17 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(circle)),
 
+    setBought: a
+      .mutation()
+      .arguments({
+        circleId: a.id().required(),
+        bought: a.boolean().required(),
+        version: a.integer(),
+      })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(circle)),
+
     setRules: a
       .mutation()
       .arguments({ circleId: a.id().required(), rules: a.json().required() })
@@ -131,7 +144,7 @@ const schema = a
     startDraw: a
       .mutation()
       .arguments({ circleId: a.id().required() })
-      .returns(a.json()) // { executionArn } — organizer only
+      .returns(a.json()) // { status, version } — organizer only
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(startDraw)),
 
@@ -151,14 +164,22 @@ const schema = a
 
     previewHeal: a
       .query()
-      .arguments({ circleId: a.id().required(), leavingId: a.string().required() })
-      .returns(a.json()) // { notified, cover, weak }
+      .arguments({
+        circleId: a.id().required(),
+        leavingId: a.string().required(),
+        mode: a.string(),
+      })
+      .returns(a.json()) // { notified, cover, weak, mode, remaining }
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(heal)),
 
     confirmHeal: a
       .mutation()
-      .arguments({ circleId: a.id().required(), leavingId: a.string().required() })
+      .arguments({
+        circleId: a.id().required(),
+        leavingId: a.string().required(),
+        mode: a.string(),
+      })
       .returns(a.json())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(heal)),
@@ -169,16 +190,7 @@ const schema = a
       .returns(a.json()) // pairings + salts + caller's own vetoes + all receipt versions
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(reveal)),
-  })
-  .authorization((allow) => [
-    // the custom-mutation Lambdas need to read/write the models above
-    allow.resource(circle),
-    allow.resource(vetoes),
-    allow.resource(startDraw),
-    allow.resource(open),
-    allow.resource(heal),
-    allow.resource(reveal),
-  ]);
+  });
 
 export type Schema = ClientSchema<typeof schema>;
 
