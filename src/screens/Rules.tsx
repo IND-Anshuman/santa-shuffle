@@ -1,28 +1,31 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Link2, Plus, X } from 'lucide-react';
-import { activeMembers, addRule, removeRule, setNoSwaps } from '../lib/store';
+import { activeMembers, addRule, removeRule, setNoSwaps, useStore } from '../lib/store';
 import type { RuleLabel } from '../lib/types';
 import { Page } from '../components/Page';
 import { Button, ButtonLink, Card, Field, Select, Switch } from '../components/ui';
 import { Stamp } from '../components/postal';
+import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
 
 const LABELS: RuleLabel[] = ['couple', 'housemates', 'family'];
 
 export default function Rules() {
-  const { circle, isOrganizer } = useCircle();
+  const { circle, isOrganizer, loading } = useCircle();
   const [a, setA] = useState('');
   const [b, setB] = useState('');
   const [label, setLabel] = useState<RuleLabel>('couple');
   const [error, setError] = useState('');
+  const attempt = useAttempt();
+  const repairWaiting = useStore((s) => (circle ? !!s.pending[circle.id] : false));
 
-  if (!circle) return <NotInCircle />;
+  if (!circle) return <NotInCircle loading={loading} />;
   if (!isOrganizer) return <Navigate to={`/c/${circle.id}`} replace />;
 
   const members = activeMembers(circle);
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? 'Someone';
-  const editable = circle.status === 'open' || circle.status === 'failed';
+  const editable = circle.status === 'open' || circle.status === 'failed' || repairWaiting;
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,10 +33,12 @@ export default function Rules() {
     if (a === b) return setError('Pick two different people.');
     if (circle.rules.some((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)))
       return setError('Those two are already linked.');
-    addRule(circle.id, a, b, label);
-    setA('');
-    setB('');
     setError('');
+    void attempt.run(async () => {
+      await addRule(circle.id, a, b, label);
+      setA('');
+      setB('');
+    });
   };
 
   return (
@@ -68,7 +73,7 @@ export default function Rules() {
                   <span className="rule__label">{r.label}</span>
                 </span>
                 {editable && (
-                  <button className="icon-btn icon-btn--ink" onClick={() => removeRule(circle.id, r.id)} aria-label={`Remove rule for ${name(r.a)} and ${name(r.b)}`}>
+                  <button className="icon-btn icon-btn--ink" onClick={() => void attempt.run(() => removeRule(circle.id, r.id))} aria-label={`Remove rule for ${name(r.a)} and ${name(r.b)}`}>
                     <X size={18} aria-hidden />
                   </button>
                 )}
@@ -109,7 +114,7 @@ export default function Rules() {
               ))}
             </div>
             {error && <p className="field__error" role="alert">{error}</p>}
-            <Button type="submit" variant="ghost" icon={<Plus size={18} aria-hidden />}>
+            <Button type="submit" variant="ghost" loading={attempt.busy} icon={<Plus size={18} aria-hidden />}>
               Add rule
             </Button>
           </form>
@@ -120,7 +125,7 @@ export default function Rules() {
         <Switch
           id="noswaps-rules"
           checked={circle.noSwaps}
-          onChange={(v) => editable && setNoSwaps(circle.id, v)}
+          onChange={(v) => editable && void attempt.run(() => setNoSwaps(circle.id, v))}
           label="No swaps"
           hint="Two people never end up buying for each other."
         />

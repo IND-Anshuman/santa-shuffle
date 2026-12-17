@@ -1,23 +1,25 @@
 import { Navigate } from 'react-router-dom';
 import { Ban, ExternalLink, UserMinus } from 'lucide-react';
 import { markBought, myRecipient, useStore, wishlistKey } from '../lib/store';
-import { budget, firstName, mediumDate, postmarkDate, shipByDate } from '../lib/format';
+import { budget, firstName, mediumDate, postmarkDate, shipByDate, linkHost } from '../lib/format';
 import { Page } from '../components/Page';
 import { ButtonLink, Card, SecretNote, Switch } from '../components/ui';
 import { Postmark, Stamp } from '../components/postal';
 import { SantaHat } from '../components/christmas';
 import { ShipBy } from '../components/bits';
 import { useToast } from '../components/Toast';
+import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
 
 export default function Santa() {
-  const { circle, me, meId, isOrganizer } = useCircle();
+  const { circle, me, meId, isOrganizer, loading } = useCircle();
   const toast = useToast();
+  const attempt = useAttempt();
   const recipient = useStore((s) => (circle ? myRecipient(s, circle.id) : null));
   const opened = useStore((s) => (circle ? !!s.opened[wishlistKey(circle.id, meId)] : false));
   const wish = useStore((s) => (circle && recipient ? s.wishlists[wishlistKey(circle.id, recipient.id)] : undefined));
 
-  if (!circle || !me) return <NotInCircle />;
+  if (!circle || !me) return <NotInCircle loading={loading} />;
   if (!recipient || !opened) return <Navigate to={`/c/${circle.id}`} replace />;
 
   const name = firstName(recipient.name);
@@ -64,7 +66,7 @@ export default function Santa() {
                   {it.note && <p className="wish__note">{it.note}</p>}
                   {it.link && (
                     <a className="wish__link" href={it.link} target="_blank" rel="noreferrer">
-                      <ExternalLink size={13} aria-hidden /> {new URL(it.link).hostname.replace(/^www\./, '')}
+                      <ExternalLink size={13} aria-hidden /> {linkHost(it.link)}
                     </a>
                   )}
                 </div>
@@ -95,8 +97,10 @@ export default function Santa() {
           id="bought"
           checked={!!me.boughtAt}
           onChange={(v) => {
-            markBought(circle.id, v);
-            toast(v ? 'Marked as bought' : 'Unmarked');
+            void attempt.run(async () => {
+              await markBought(circle.id, v);
+              toast(v ? 'Marked as bought' : 'Unmarked');
+            });
           }}
           label="I’ve bought it"
           hint="If someone drops out later, we won’t move you to a new person."

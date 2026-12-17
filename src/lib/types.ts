@@ -35,7 +35,8 @@ export interface PairRule {
   id: string;
   a: UserId;
   b: UserId;
-  label: RuleLabel;
+  /** Kept on the phone that set it; the server stores the pair only. */
+  label?: RuleLabel;
 }
 
 export interface Circle {

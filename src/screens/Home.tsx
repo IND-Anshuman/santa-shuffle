@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { activeMembers, isRevealOpen, useStore } from "../lib/store";
+import { LIVE, activeMembers, isRevealOpen, signOut, useStore } from "../lib/store";
 import { budget, firstName, postmarkDate, shortDate } from "../lib/format";
 import { Page } from "../components/Page";
 import { ButtonLink } from "../components/ui";
@@ -19,6 +19,7 @@ export default function Home() {
   const all = useStore((s) => s.circles);
   const users = useStore((s) => s.users);
   const opened = useStore((s) => s.opened);
+  const listed = useStore((s) => s.listed);
   const circles = all.filter((c) =>
     c.members.some((m) => m.id === meId && !m.leftAt),
   );
@@ -29,6 +30,7 @@ export default function Home() {
 
   return (
     <Page
+      wide
       action={
         <ButtonLink
           to="/new"
@@ -52,7 +54,12 @@ export default function Home() {
         <ChristmasCountdown />
       </SkyScene>
 
-      {circles.length === 0 ? (
+      {circles.length === 0 && !listed ? (
+        <div className="empty empty--night" role="status">
+          <WaxSeal size={72} />
+          <p className="muted-night">Fetching your circles…</p>
+        </div>
+      ) : circles.length === 0 ? (
         <div className="empty empty--night">
           <WaxSeal size={84} />
           <h2>No circles yet</h2>
@@ -110,6 +117,13 @@ export default function Home() {
             );
           })}
         </ul>
+      )}
+      {LIVE && (
+        <p className="home-signout">
+          <button className="link link--night" onClick={() => signOut()}>
+            Sign out
+          </button>
+        </p>
       )}
     </Page>
   );

@@ -1,22 +1,31 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { UserMinus } from 'lucide-react';
-import { leaveCircle } from '../lib/store';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { Gift, UserMinus } from 'lucide-react';
+import { isLeaving, isRevealOpen, leaveCircle, myRecipient, useStore } from '../lib/store';
 import { firstName } from '../lib/format';
 import { Page } from '../components/Page';
 import { Banner, Button, ButtonLink, Card } from '../components/ui';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
+import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
 
 export default function Leave() {
-  const { circle, me, isOrganizer } = useCircle();
+  const { circle, me, isOrganizer, loading } = useCircle();
   const navigate = useNavigate();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
-  if (!circle || !me) return <NotInCircle />;
+  const attempt = useAttempt();
+  const recipient = useStore((s) => (circle ? myRecipient(s, circle.id) : undefined));
+  const leaving = useStore((s) => (circle && me ? isLeaving(s, circle.id, me.id) : false));
+  const revealOpen = useStore((s) => (circle ? isRevealOpen(circle, s) : false));
+  if (!circle || !me) return <NotInCircle loading={loading} />;
+  // Already asked, or reveal night is here: nothing to drop out of.
+  if (leaving || revealOpen) return <Navigate to={`/c/${circle.id}`} replace />;
 
   const drawn = circle.status === 'drawn';
+  const bought = drawn && !!me.boughtAt;
+  const them = recipient ? firstName(recipient.name) : 'your recipient';
   const organizer = circle.members.find((m) => m.id === circle.organizerId);
 
   if (isOrganizer) {
@@ -35,9 +44,21 @@ export default function Leave() {
       back={`/c/${circle.id}`}
       title={circle.name}
       action={
-        <Button variant="wax" block onClick={() => setConfirm(true)} icon={<UserMinus size={18} aria-hidden />}>
-          I can’t make it
-        </Button>
+        bought ? (
+          <ButtonLink
+            to={`/c/${circle.id}`}
+            variant="primary"
+            block
+            icon={<Gift size={18} aria-hidden />}
+            onClick={() => toast(`You’re still in. ${them} will love it.`)}
+          >
+            Send it and stay in
+          </ButtonLink>
+        ) : (
+          <Button variant="wax" block onClick={() => setConfirm(true)} icon={<UserMinus size={18} aria-hidden />}>
+            I can’t make it
+          </Button>
+        )
       }
     >
       <h1 className="screen-title">Can’t make it this year?</h1>
@@ -61,15 +82,23 @@ export default function Leave() {
         )}
       </Card>
 
-      {me.boughtAt && (
-        <Banner tone="warn" title="You marked your gift as bought">
-          You can still drop out. Keep the gift, or pass it on to your recipient another way.
-        </Banner>
+      {bought ? (
+        <>
+          <Banner tone="ok" title={`You’ve already bought ${them}’s gift`}>
+            The simplest fix: send it anyway and stay in. Nothing changes for anyone, and nobody gets reshuffled.
+          </Banner>
+          <Button variant="wax" block onClick={() => setConfirm(true)} icon={<UserMinus size={18} aria-hidden />}>
+            Drop out anyway
+          </Button>
+          <p className="field__hint leave__note">
+            If you drop out, {them} gets a new Santa with less time to shop, and your gift stays with you.
+          </p>
+        </>
+      ) : (
+        <ButtonLink to={`/c/${circle.id}`} variant="quiet">
+          Never mind, I’m staying
+        </ButtonLink>
       )}
-
-      <ButtonLink to={`/c/${circle.id}`} variant="quiet">
-        Never mind, I’m staying
-      </ButtonLink>
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Drop out of this circle?">
         <p className="sheet__text">
@@ -78,11 +107,14 @@ export default function Leave() {
         <Button
           variant="wax"
           block
+          loading={attempt.busy}
           onClick={() => {
-            leaveCircle(circle.id);
-            setConfirm(false);
-            toast(drawn ? 'Done. The organizer has been told.' : 'You’ve left the circle.');
-            navigate(drawn ? `/c/${circle.id}` : '/', { replace: true });
+            void attempt.run(async () => {
+              await leaveCircle(circle.id);
+              setConfirm(false);
+              toast(drawn ? 'Done. The organizer has been told.' : 'You’ve left the circle.');
+              navigate(drawn ? `/c/${circle.id}` : '/', { replace: true });
+            });
           }}
         >
           Yes, drop out

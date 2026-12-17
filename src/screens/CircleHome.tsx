@@ -14,7 +14,11 @@ import {
   UserMinus,
 } from "lucide-react";
 import {
+  LIVE,
   activeMembers,
+  canUndoLeave,
+  cancelLeave,
+  isLeaving,
   isRevealOpen,
   myRecipient,
   openEnvelope,
@@ -33,12 +37,13 @@ import { Stamp, WaxSeal } from "../components/postal";
 import { GiftPile, SleighFlyby } from "../components/christmas";
 import { Journey, journeyFor } from "../components/Journey";
 import { Sheet } from "../components/Sheet";
+import { useAttempt } from "../lib/useAttempt";
 import { NotInCircle, useCircle } from "./useCircle";
 
 export default function CircleHome() {
   const ctx = useCircle();
   const { circle, me } = ctx;
-  if (!circle || !me) return <NotInCircle />;
+  if (!circle || !me) return <NotInCircle loading={ctx.loading} />;
   switch (circle.status) {
     case "open":
       return <Lobby circle={circle} me={me} isOrganizer={ctx.isOrganizer} />;
@@ -55,6 +60,7 @@ function CircleHead({ circle }: { circle: Circle }) {
   const status = isRevealOpen(circle) ? "reveal" : circle.status;
   const meId = useStore((s) => s.meId)!;
   const opened = useStore((s) => !!s.opened[wishlistKey(circle.id, meId)]);
+  const leaving = useStore((s) => isLeaving(s, circle.id, meId));
   return (
     <div className="circle-head">
       <StatusChip status={status} />
@@ -63,7 +69,7 @@ function CircleHead({ circle }: { circle: Circle }) {
         {budget(circle.budgetMin, circle.budgetMax, circle.currency)} · Reveal{" "}
         {longDate(circle.revealDate)}
       </p>
-      <Journey state={journeyFor(circle, meId, opened)} />
+      <Journey state={journeyFor(circle, meId, opened, leaving)} />
     </div>
   );
 }
@@ -102,6 +108,7 @@ function Lobby({
   isOrganizer: boolean;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const draw = useAttempt();
   const members = activeMembers(circle);
   const wish = useStore((s) => s.wishlists[wishlistKey(circle.id, me.id)]);
   const vetoes = useStore((s) => s.vetoes[wishlistKey(circle.id, me.id)]);
@@ -110,6 +117,7 @@ function Lobby({
 
   return (
     <Page
+      wide
       back="/"
       action={
         isOrganizer ? (
@@ -138,87 +146,92 @@ function Lobby({
     >
       <CircleHead circle={circle} />
 
-      <Ring
-        people={members}
-        ghosts={Math.max(0, Math.min(3, 8 - members.length))}
-        mode="lobby"
-        states={{ [me.id]: "me" }}
-        label={`${members.length} people have joined: ${members.map((m) => m.name).join(", ")}`}
-        center={
-          <div className="ring-center">
-            <WaxSeal size={60} />
-            <p className="ring-center__num num">{members.length}</p>
-            <p className="ring-center__cap">
-              {members.length === 1 ? "person in" : "people in"}
-            </p>
-          </div>
-        }
-      />
-      <GiftPile
-        ids={members.map((m) => m.id)}
-        ghosts={Math.max(0, Math.min(3, 8 - members.length))}
-      />
-
-      <div className="tiles paper">
-        <Link to={`/c/${circle.id}/me`} className="paper tile">
-          <Gift size={20} aria-hidden className="tile__icon" />
-          <span className="tile__body">
-            <span className="tile__title">Your wishlist</span>
-            <span className="tile__meta num">
-              {ideas
-                ? `${ideas} ${ideas === 1 ? "idea" : "ideas"}`
-                : "Not started"}
-              {vetoes?.length
-                ? ` · ${vetoes.length} private veto${vetoes.length > 1 ? "es" : ""}`
-                : ""}
-            </span>
-          </span>
-          <ChevronRight size={18} aria-hidden />
-        </Link>
-        {isOrganizer && (
-          <>
-            <Link to={`/c/${circle.id}/invite`} className="paper tile">
-              <Link2 size={20} aria-hidden className="tile__icon" />
+      <div className="split">
+        <div className="split__a">
+          <Ring
+            people={members}
+            ghosts={Math.max(0, Math.min(3, 8 - members.length))}
+            mode="lobby"
+            states={{ [me.id]: "me" }}
+            label={`${members.length} people have joined: ${members.map((m) => m.name).join(", ")}`}
+            center={
+              <div className="ring-center">
+                <WaxSeal size={60} />
+                <p className="ring-center__num num">{members.length}</p>
+                <p className="ring-center__cap">
+                  {members.length === 1 ? "person in" : "people in"}
+                </p>
+              </div>
+            }
+          />
+          <GiftPile
+            ids={members.map((m) => m.id)}
+            ghosts={Math.max(0, Math.min(3, 8 - members.length))}
+          />
+        </div>
+        <div className="split__b">
+          <div className="tiles paper">
+            <Link to={`/c/${circle.id}/me`} className="paper tile">
+              <Gift size={20} aria-hidden className="tile__icon" />
               <span className="tile__body">
-                <span className="tile__title">Invite friends</span>
-                <span className="tile__meta">WhatsApp link or QR code</span>
-              </span>
-              <ChevronRight size={18} aria-hidden />
-            </Link>
-            <Link to={`/c/${circle.id}/rules`} className="paper tile">
-              <ListChecks size={20} aria-hidden className="tile__icon" />
-              <span className="tile__body">
-                <span className="tile__title">Pair rules</span>
+                <span className="tile__title">Your wishlist</span>
                 <span className="tile__meta num">
-                  {circle.rules.length
-                    ? `${circle.rules.length} set`
-                    : "Couples, housemates"}{" "}
-                  · {circle.noSwaps ? "no swaps" : "swaps allowed"}
+                  {ideas
+                    ? `${ideas} ${ideas === 1 ? "idea" : "ideas"}`
+                    : "Not started"}
+                  {vetoes?.length
+                    ? ` · ${vetoes.length} private veto${vetoes.length > 1 ? "es" : ""}`
+                    : ""}
                 </span>
               </span>
               <ChevronRight size={18} aria-hidden />
             </Link>
-          </>
-        )}
+            {isOrganizer && (
+              <>
+                <Link to={`/c/${circle.id}/invite`} className="paper tile">
+                  <Link2 size={20} aria-hidden className="tile__icon" />
+                  <span className="tile__body">
+                    <span className="tile__title">Invite friends</span>
+                    <span className="tile__meta">WhatsApp link or QR code</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden />
+                </Link>
+                <Link to={`/c/${circle.id}/rules`} className="paper tile">
+                  <ListChecks size={20} aria-hidden className="tile__icon" />
+                  <span className="tile__body">
+                    <span className="tile__title">Pair rules</span>
+                    <span className="tile__meta num">
+                      {circle.rules.length
+                        ? `${circle.rules.length} set`
+                        : "Couples, housemates"}{" "}
+                      · {circle.noSwaps ? "no swaps" : "swaps allowed"}
+                    </span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden />
+                </Link>
+              </>
+            )}
+          </div>
+
+          {!isOrganizer && (
+            <p className="muted-night lobby-wait">
+              <Moon size={16} aria-hidden /> Waiting for{" "}
+              {firstName(
+                circle.members.find((m) => m.id === circle.organizerId)?.name ??
+                  "the organizer",
+              )}{" "}
+              to draw names.
+            </p>
+          )}
+
+          <h2 className="list-title">Who’s in</h2>
+          <ul className="members">
+            {members.map((m) => (
+              <MemberRow key={m.id} m={m} circle={circle} meId={me.id} />
+            ))}
+          </ul>
+        </div>
       </div>
-
-      {!isOrganizer && (
-        <p className="muted-night lobby-wait">
-          <Moon size={16} aria-hidden /> Waiting for{" "}
-          {firstName(
-            circle.members.find((m) => m.id === circle.organizerId)?.name ??
-              "the organizer",
-          )}{" "}
-          to draw names.
-        </p>
-      )}
-
-      <h2 className="list-title">Who’s in</h2>
-      <ul className="members">
-        {members.map((m) => (
-          <MemberRow key={m.id} m={m} circle={circle} meId={me.id} />
-        ))}
-      </ul>
 
       <Sheet
         open={confirm}
@@ -239,7 +252,7 @@ function Lobby({
           block
           onClick={() => {
             setConfirm(false);
-            void startDraw(circle.id);
+            void draw.run(() => startDraw(circle.id));
           }}
         >
           Draw and seal
@@ -253,7 +266,7 @@ function Drawing({ circle }: { circle: Circle }) {
   const step = useStore((s) => s.drawStep[circle.id] ?? 0);
   const members = activeMembers(circle);
   return (
-    <Page back="/">
+    <Page back="/" wide>
       <CircleHead circle={circle} />
       <div className="draw-stage">
         <SleighFlyby />
@@ -291,6 +304,8 @@ function Failed({
   isOrganizer: boolean;
 }) {
   const vetoes = useStore((s) => s.vetoes[wishlistKey(circle.id, me.id)]);
+  const trouble = useStore((s) => s.trouble[circle.id]);
+  const draw = useAttempt();
   const members = activeMembers(circle);
   return (
     <Page
@@ -300,7 +315,8 @@ function Failed({
           <Button
             variant="primary"
             block
-            onClick={() => void startDraw(circle.id)}
+            loading={draw.busy}
+            onClick={() => void draw.run(() => startDraw(circle.id))}
             icon={<RefreshCw size={18} aria-hidden />}
           >
             Try the draw again
@@ -312,7 +328,9 @@ function Failed({
       <Banner tone="warn" title="No valid draw with these rules">
         {members.length < 3
           ? "A draw needs at least 3 people."
-          : "The pair rules and private choices leave someone with nobody they can buy for. Remove a pair rule, or ask people to loosen their private choices."}
+          : LIVE && isOrganizer && trouble
+            ? trouble
+            : "The pair rules and private choices leave someone with nobody they can buy for. Remove a pair rule, or ask people to loosen their private choices."}
       </Banner>
       {vetoes?.length ? (
         <Banner
@@ -366,12 +384,14 @@ function Drawn({
     );
   const dropper =
     pending && circle.members.find((m) => m.id === pending.userId);
-  const iAmLeaving = pending?.userId === me.id;
+  const iAmLeaving = useStore((s) => isLeaving(s, circle.id, me.id));
+  const opening = useAttempt();
 
   const groupMsg = `Names are drawn for “${circle.name}”! Open Sealed Santa to break your seal. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal ${longDate(circle.revealDate)}.`;
 
   return (
     <Page
+      wide
       back="/"
       action={
         revealOpen ? (
@@ -413,8 +433,19 @@ function Drawn({
       )}
 
       {iAmLeaving ? (
-        <Banner tone="info" title="You’ve told the organizer you can’t make it">
-          Your Santa will get a new person once the organizer repairs the draw.
+        <Banner
+          tone="info"
+          title="You’ve told the organizer you can’t make it"
+          action={
+            canUndoLeave ? (
+              <Button variant="secondary" onClick={() => cancelLeave(circle.id)}>
+                I can make it after all
+              </Button>
+            ) : undefined
+          }
+        >
+          Your Santa will get a new person once the organizer repairs the
+          draw.{canUndoLeave && " Changed your mind? You can take it back until then."}
         </Banner>
       ) : changed ? (
         <Banner tone="secret" title="Your recipient has changed">
@@ -423,90 +454,95 @@ function Drawn({
         </Banner>
       ) : null}
 
-      {!iAmLeaving && recipient && (
-        <div
-          className={`envelope-wrap${opened ? "" : " envelope-wrap--sealed"}`}
-        >
-          <Envelope
-            opened={opened}
-            onOpen={() => openEnvelope(circle.id)}
-            to={me.name}
-            letter={
-              <div className="letter">
-                <p className="letter__name">
-                  <span className="lead">You’re Santa for</span>
-                  {recipient.name}
-                </p>
-                <p className="letter__city">{recipient.city}</p>
-              </div>
-            }
-          />
-          {!opened && (
-            <>
-              <SecretNote>
-                {isOrganizer
-                  ? "Only your phone can open this. Organizing doesn’t let you see anyone else’s."
-                  : "Only your phone can open this. The organizer can’t."}
-              </SecretNote>
-              <button
-                className="link link--night envelope-alt"
-                onClick={() => openEnvelope(circle.id)}
-              >
-                Open without holding
-              </button>
-            </>
+      <div className="split">
+        <div className="split__a">
+          {!iAmLeaving && recipient && (
+            <div
+              className={`envelope-wrap${opened ? "" : " envelope-wrap--sealed"}`}
+            >
+              <Envelope
+                opened={opened}
+                onOpen={() => void opening.run(() => openEnvelope(circle.id))}
+                to={me.name}
+                letter={
+                  <div className="letter">
+                    <p className="letter__name">
+                      <span className="lead">You’re Santa for</span>
+                      {recipient.name}
+                    </p>
+                    <p className="letter__city">{recipient.city}</p>
+                  </div>
+                }
+              />
+              {!opened && (
+                <>
+                  <SecretNote>
+                    {isOrganizer
+                      ? "Only your phone can open this. Organizing doesn’t let you see anyone else’s."
+                      : "Only your phone can open this. The organizer can’t."}
+                  </SecretNote>
+                  <button
+                    className="link link--night envelope-alt"
+                    onClick={() => void opening.run(() => openEnvelope(circle.id))}
+                  >
+                    Open without holding
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </div>
-      )}
-
-      <div className="tiles paper">
-        {isOrganizer && (
-          <a
-            className="paper tile"
-            href={`https://wa.me/?text=${encodeURIComponent(groupMsg)}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <MessageCircle size={20} aria-hidden className="tile__icon" />
-            <span className="tile__body">
-              <span className="tile__title">Tell the group</span>
-              <span className="tile__meta">
-                WhatsApp message, no names in it
+        <div className="split__b">
+          <div className="tiles paper">
+            {isOrganizer && (
+              <a
+                className="paper tile"
+                href={`https://wa.me/?text=${encodeURIComponent(groupMsg)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={20} aria-hidden className="tile__icon" />
+                <span className="tile__body">
+                  <span className="tile__title">Tell the group</span>
+                  <span className="tile__meta">
+                    WhatsApp message, no names in it
+                  </span>
+                </span>
+                <ChevronRight size={18} aria-hidden />
+              </a>
+            )}
+            <Link to={`/c/${circle.id}/me`} className="paper tile">
+              <Gift size={20} aria-hidden className="tile__icon" />
+              <span className="tile__body">
+                <span className="tile__title">Your wishlist</span>
+                <span className="tile__meta">Your Santa sees updates</span>
               </span>
-            </span>
-            <ChevronRight size={18} aria-hidden />
-          </a>
-        )}
-        <Link to={`/c/${circle.id}/me`} className="paper tile">
-          <Gift size={20} aria-hidden className="tile__icon" />
-          <span className="tile__body">
-            <span className="tile__title">Your wishlist</span>
-            <span className="tile__meta">Your Santa sees updates</span>
-          </span>
-          <ChevronRight size={18} aria-hidden />
-        </Link>
-        {!revealOpen && (
-          <div className="paper tile tile--static">
-            <Moon size={20} aria-hidden className="tile__icon" />
-            <span className="tile__body">
-              <span className="tile__title">Reveal night</span>
-              <span className="tile__meta">
-                {shortDate(circle.revealDate)}: everyone finds out, and every
-                phone checks the draw
-              </span>
-            </span>
+              <ChevronRight size={18} aria-hidden />
+            </Link>
+            {!revealOpen && (
+              <div className="paper tile tile--static">
+                <Moon size={20} aria-hidden className="tile__icon" />
+                <span className="tile__body">
+                  <span className="tile__title">Reveal night</span>
+                  <span className="tile__meta">
+                    {shortDate(circle.revealDate)}: everyone finds out, and
+                    every phone checks the draw
+                  </span>
+                </span>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {!isOrganizer && !iAmLeaving && (
-        <button
-          className="link link--night leave-link"
-          onClick={() => navigate(`/c/${circle.id}/leave`)}
-        >
-          <UserMinus size={16} aria-hidden /> I can’t make it
-        </button>
-      )}
+          {!isOrganizer && !iAmLeaving && !revealOpen && (
+            <button
+              className="link link--night leave-link"
+              onClick={() => navigate(`/c/${circle.id}/leave`)}
+            >
+              <UserMinus size={16} aria-hidden /> I can’t make it
+            </button>
+          )}
+        </div>
+      </div>
     </Page>
   );
 }

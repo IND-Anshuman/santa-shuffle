@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Bell, ChevronLeft, FlaskConical } from 'lucide-react';
-import { useStore } from '../lib/store';
+import { LIVE, useStore } from '../lib/store';
 import { Holly } from './postal';
 import { FairyLights } from './christmas';
 import { NoticesSheet } from './NoticesSheet';
@@ -49,9 +49,11 @@ export function Page({
           )}
           {title && <p className="topbar__title">{title}</p>}
           <div className="topbar__tools">
-            <button className="icon-btn icon-btn--demo" onClick={() => setShowDemo(true)} aria-label="Demo controls">
-              <FlaskConical size={19} aria-hidden />
-            </button>
+            {!LIVE && (
+              <button className="icon-btn icon-btn--demo" onClick={() => setShowDemo(true)} aria-label="Demo controls">
+                <FlaskConical size={19} aria-hidden />
+              </button>
+            )}
             {meId && (
               <button
                 className="icon-btn"
@@ -80,7 +82,7 @@ export function Page({
       {action && <div className="action-bar">{action}</div>}
 
       <NoticesSheet open={showNotices} onClose={() => setShowNotices(false)} />
-      <DemoSheet open={showDemo} onClose={() => setShowDemo(false)} />
+      {!LIVE && <DemoSheet open={showDemo} onClose={() => setShowDemo(false)} />}
     </div>
   );
 }

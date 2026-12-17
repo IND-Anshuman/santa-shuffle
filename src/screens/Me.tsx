@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Ban, Check, ExternalLink, Plus, Trash2, X } from 'lucide-react';
-import { saveWishlist, setVetoes, useStore, wishlistKey } from '../lib/store';
+import { LIVE, saveWishlist, setVetoes, useStore, wishlistKey } from '../lib/store';
 import { uid } from '../lib/rng';
 import type { WishItem } from '../lib/types';
+import { cleanLink, linkHost } from '../lib/format';
 import { Page } from '../components/Page';
 import { Button, Card, Field, SecretNote, TextInput } from '../components/ui';
 import { Stamp } from '../components/postal';
 import { useToast } from '../components/Toast';
+import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
 
-export default function Me() {
-  const { circle, me, meId } = useCircle();
+function MeForm() {
+  const { circle, me, meId, loading } = useCircle();
+  const saving = useAttempt();
   const navigate = useNavigate();
   const toast = useToast();
   const saved = useStore((s) => (circle ? s.wishlists[wishlistKey(circle.id, meId)] : undefined));
@@ -23,8 +26,9 @@ export default function Me() {
   const [draft, setDraft] = useState({ title: '', link: '', note: '' });
   const [nb, setNb] = useState('');
   const [titleError, setTitleError] = useState('');
+  const [linkError, setLinkError] = useState('');
 
-  if (!circle || !me) return <NotInCircle />;
+  if (!circle || !me) return <NotInCircle loading={loading} />;
   const locked = circle.status !== 'open' && circle.status !== 'failed';
   const others = circle.members.filter((m) => m.id !== meId && !m.leftAt);
 
@@ -34,11 +38,16 @@ export default function Me() {
       setTitleError('Write what you’d like, even roughly.');
       return;
     }
-    let link = draft.link.trim();
-    if (link && !/^https?:\/\//.test(link)) link = `https://${link}`;
-    setItems([...items, { id: uid('w'), title: draft.title.trim(), link: link || undefined, note: draft.note.trim() || undefined }]);
+    const link = cleanLink(draft.link);
+    if (draft.link.trim() && !link) {
+      setTitleError('');
+      setLinkError('That doesn’t look like a web link. Paste the full address, or leave it empty.');
+      return;
+    }
+    setItems([...items, { id: uid('w'), title: draft.title.trim(), link: link ?? undefined, note: draft.note.trim() || undefined }]);
     setDraft({ title: '', link: '', note: '' });
     setTitleError('');
+    setLinkError('');
   };
 
   const addNever = (e: React.FormEvent) => {
@@ -53,10 +62,12 @@ export default function Me() {
   };
 
   const save = () => {
-    saveWishlist(circle.id, { items, neverBuy });
-    if (!locked) setVetoes(circle.id, vetoes);
-    toast('Saved. Sealed from everyone else.');
-    navigate(`/c/${circle.id}`);
+    void saving.run(async () => {
+      await saveWishlist(circle.id, { items, neverBuy });
+      if (!locked) await setVetoes(circle.id, vetoes);
+      toast('Saved. Sealed from everyone else.');
+      navigate(`/c/${circle.id}`);
+    });
   };
 
   return (
@@ -64,7 +75,7 @@ export default function Me() {
       back={`/c/${circle.id}`}
       title={circle.name}
       action={
-        <Button variant="primary" block onClick={save} icon={<Check size={18} aria-hidden />}>
+        <Button variant="primary" block loading={saving.busy} onClick={save} icon={<Check size={18} aria-hidden />}>
           Save
         </Button>
       }
@@ -86,7 +97,7 @@ export default function Me() {
                   {it.note && <p className="wish__note">{it.note}</p>}
                   {it.link && (
                     <a className="wish__link" href={it.link} target="_blank" rel="noreferrer">
-                      <ExternalLink size={13} aria-hidden /> {new URL(it.link).hostname.replace(/^www\./, '')}
+                      <ExternalLink size={13} aria-hidden /> {linkHost(it.link)}
                     </a>
                   )}
                 </div>
@@ -103,8 +114,18 @@ export default function Me() {
             <TextInput id="wt" placeholder="A plant that is hard to kill" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </Field>
           <div className="row-2">
-            <Field label="Link (optional)" htmlFor="wl">
-              <TextInput id="wl" inputMode="url" placeholder="amazon.in/…" value={draft.link} onChange={(e) => setDraft({ ...draft, link: e.target.value })} />
+            <Field label="Link (optional)" htmlFor="wl" error={linkError}>
+              <TextInput
+                id="wl"
+                inputMode="url"
+                placeholder="amazon.in/…"
+                value={draft.link}
+                aria-invalid={!!linkError}
+                onChange={(e) => {
+                  setDraft({ ...draft, link: e.target.value });
+                  if (linkError) setLinkError('');
+                }}
+              />
             </Field>
             <Field label="Note (optional)" htmlFor="wn">
               <TextInput id="wn" placeholder="Size, colour…" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
@@ -177,4 +198,13 @@ export default function Me() {
       </section>
     </Page>
   );
+}
+
+/** Live: wait for the saved wishlist and vetoes before showing the form, or saving would overwrite them with blanks. */
+export default function Me() {
+  const { circle, loading } = useCircle();
+  const loaded = useStore((s) => !LIVE || (circle ? !!s.mineLoaded[circle.id] : false));
+  if (!circle) return <NotInCircle loading={loading} />;
+  if (!loaded) return <NotInCircle loading />;
+  return <MeForm />;
 }

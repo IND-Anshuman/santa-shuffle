@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { ensureReceipts, useStore } from './lib/store';
+import { LIVE, ensureReceipts, useStore } from './lib/store';
+import { boot, refreshAll } from './lib/live';
+import { WaxSeal } from './components/postal';
 import { ToastProvider } from './components/Toast';
 import Home from './screens/Home';
 import SignIn from './screens/SignIn';
@@ -17,16 +19,48 @@ import Rules from './screens/Rules';
 import Reveal from './screens/Reveal';
 import NotFound from './screens/NotFound';
 
+/** Each new screen starts at the top, like a real page load. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   const meId = useStore((s) => s.meId);
+  const ready = useStore((s) => s.ready);
 
   useEffect(() => {
-    void ensureReceipts();
+    if (LIVE) void boot();
+    else void ensureReceipts();
   }, []);
+
+  // Live: other people change things, so re-read quietly while the app is visible.
+  useEffect(() => {
+    if (!LIVE || !meId) return;
+    const tick = () => document.visibilityState === 'visible' && void refreshAll();
+    const t = window.setInterval(tick, 20_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [meId]);
+
+  if (!ready) {
+    return (
+      <div className="boot" role="status" aria-label="Loading">
+        <WaxSeal size={72} />
+      </div>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
+        <ScrollToTop />
         {!meId ? (
           <SignIn />
         ) : (

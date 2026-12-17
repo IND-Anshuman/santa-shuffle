@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { getState, signIn } from '../lib/store';
+import { LIVE, getState, signIn } from '../lib/store';
+import { explain, finishSignIn, startSignIn, type SignInStep } from '../lib/api';
+import { boot } from '../lib/live';
 import { WaxSeal } from '../components/postal';
 import { SkyScene } from '../components/christmas';
 import { Button, Field, TextInput } from '../components/ui';
@@ -14,6 +16,8 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [codeError, setCodeError] = useState('');
+  const [route, setRoute] = useState<SignInStep>('sign-in');
 
   const inviteId = location.pathname.startsWith('/join/') ? location.pathname.split('/')[2] : null;
   const invited = inviteId ? getState().circles.find((c) => c.id === inviteId) : undefined;
@@ -26,15 +30,37 @@ export default function SignIn() {
     }
     setError('');
     setBusy(true);
-    window.setTimeout(() => {
-      setBusy(false);
-      setStep('code');
-    }, 500);
+    if (!LIVE) {
+      window.setTimeout(() => {
+        setBusy(false);
+        setStep('code');
+      }, 500);
+      return;
+    }
+    startSignIn(email.trim().toLowerCase())
+      .then(async (next) => {
+        if (next === 'done') return boot();
+        setRoute(next);
+        setCodeError('');
+        setStep('code');
+      })
+      .catch((err) => setError(explain(err)))
+      .finally(() => setBusy(false));
   };
 
-  const verify = () => {
+  const verify = (code: string) => {
     setBusy(true);
-    window.setTimeout(() => signIn(email), 500);
+    setCodeError('');
+    if (!LIVE) {
+      window.setTimeout(() => signIn(email), 500);
+      return;
+    }
+    finishSignIn(route, email.trim().toLowerCase(), code)
+      .then(() => boot())
+      .catch((err) => {
+        setCodeError(explain(err));
+        setBusy(false);
+      });
   };
 
   return (
@@ -81,9 +107,11 @@ export default function SignIn() {
             <Button type="submit" variant="primary" block loading={busy} icon={<ArrowRight size={18} aria-hidden />}>
               Send my code
             </Button>
-            <p className="signin__demo">
-              Demo: try <button type="button" className="link" onClick={() => setEmail('aarav@example.com')}>aarav@example.com</button>, any code works.
-            </p>
+            {!LIVE && (
+              <p className="signin__demo">
+                Demo: try <button type="button" className="link" onClick={() => setEmail('aarav@example.com')}>aarav@example.com</button>, any code works.
+              </p>
+            )}
           </form>
         ) : (
           <div>
@@ -94,6 +122,7 @@ export default function SignIn() {
               </button>
             </p>
             <OtpInput onComplete={verify} disabled={busy} />
+            {codeError && <p className="field__error" role="alert">{codeError}</p>}
             <p className="field__hint">{busy ? 'Checking…' : 'It can take a minute to arrive. Check spam too.'}</p>
           </div>
         )}

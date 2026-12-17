@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Link2Off, MailX, Users } from 'lucide-react';
-import { activeMembers, checkInvite, joinCircle, useStore, type JoinError } from '../lib/store';
+import { LIVE, activeMembers, checkInvite, joinCircle, useStore, type JoinError } from '../lib/store';
 import { budget, firstName, longDate, postmarkDate } from '../lib/format';
+import { useAttempt } from '../lib/useAttempt';
 import { Page } from '../components/Page';
 import { Button, ButtonLink, Card, Field, TextInput } from '../components/ui';
 import { Postmark, Stamp } from '../components/postal';
@@ -26,11 +27,15 @@ export default function Join() {
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const attempt = useAttempt();
 
   if (circle?.members.some((m) => m.id === meId && !m.leftAt)) return <Navigate to={`/c/${id}`} replace />;
 
   const problem = checkInvite(id, token);
-  if (problem || !circle) {
+  // Live: the server only shares a circle's details with its members, so before
+  // joining there is nothing to preview. The invite itself is checked on submit.
+  const blind = LIVE && !circle && !problem;
+  if (problem || (!circle && !blind)) {
     const e = errorCopy[problem ?? 'not-found'];
     return (
       <Page back="/">
@@ -46,8 +51,8 @@ export default function Join() {
     );
   }
 
-  const organizer = circle.members.find((m) => m.id === circle.organizerId);
-  const members = activeMembers(circle);
+  const organizer = circle?.members.find((m) => m.id === circle.organizerId);
+  const members = circle ? activeMembers(circle) : [];
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,51 +61,63 @@ export default function Join() {
     if (!city.trim()) err.city = 'Your Santa needs a city to plan shipping.';
     setErrors(err);
     if (Object.keys(err).length) return;
-    const fail = joinCircle(id, token, name, city);
-    if (fail) {
-      setErrors({ name: errorCopy[fail].title });
-      return;
-    }
-    toast(`You’re in ${circle.name}`);
-    navigate(`/c/${id}/me`, { replace: true });
+    void attempt.run(async () => {
+      const fail = await joinCircle(id, token, name, city);
+      if (fail) {
+        setErrors({ name: errorCopy[fail].title });
+        return;
+      }
+      toast('You’re in');
+      navigate(`/c/${id}/me`, { replace: true });
+    });
   };
 
   return (
     <Page
       title="Invitation"
       action={
-        <Button variant="primary" block type="submit" form="join">
+        <Button variant="primary" block type="submit" form="join" loading={attempt.busy}>
           Join the circle
         </Button>
       }
     >
-      <div className="paper postcard postcard--invite">
-        <Postmark className="postcard__mark" top={organizer?.city ?? 'Circle'} bottom={postmarkDate(circle.revealDate)} size={72} />
-        <div className="postcard__body">
-          <p className="postcard__from">{organizer ? `${firstName(organizer.name)} invited you to` : 'You’re invited to'}</p>
-          <h1 className="postcard__name postcard__name--big">{circle.name}</h1>
-          <dl className="facts">
-            <div>
-              <dt>Budget</dt>
-              <dd className="num">{budget(circle.budgetMin, circle.budgetMax, circle.currency)}</dd>
-            </div>
-            <div>
-              <dt>Reveal</dt>
-              <dd>{longDate(circle.revealDate)}</dd>
-            </div>
-          </dl>
-          <div className="postcard__stamps">
-            {members.slice(0, 6).map((m, i) => (
-              <span key={m.id} style={{ zIndex: 10 - i }}>
-                <Stamp id={m.id} name={m.name} size={26} tilt={(i % 2 ? 1 : -1) * 4} />
+      {circle ? (
+        <div className="paper postcard postcard--invite">
+          <Postmark className="postcard__mark" top={organizer?.city ?? 'Circle'} bottom={postmarkDate(circle.revealDate)} size={72} />
+          <div className="postcard__body">
+            <p className="postcard__from">{organizer ? `${firstName(organizer.name)} invited you to` : 'You’re invited to'}</p>
+            <h1 className="postcard__name postcard__name--big">{circle.name}</h1>
+            <dl className="facts">
+              <div>
+                <dt>Budget</dt>
+                <dd className="num">{budget(circle.budgetMin, circle.budgetMax, circle.currency)}</dd>
+              </div>
+              <div>
+                <dt>Reveal</dt>
+                <dd>{longDate(circle.revealDate)}</dd>
+              </div>
+            </dl>
+            <div className="postcard__stamps">
+              {members.slice(0, 6).map((m, i) => (
+                <span key={m.id} style={{ zIndex: 10 - i }}>
+                  <Stamp id={m.id} name={m.name} size={26} tilt={(i % 2 ? 1 : -1) * 4} />
+                </span>
+              ))}
+              <span className="postcard__count num">
+                <Users size={14} aria-hidden /> {members.length} already in
               </span>
-            ))}
-            <span className="postcard__count num">
-              <Users size={14} aria-hidden /> {members.length} already in
-            </span>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="paper postcard postcard--invite">
+          <div className="postcard__body">
+            <p className="postcard__from">You’re invited to a</p>
+            <h1 className="postcard__name postcard__name--big">Secret Santa circle</h1>
+            <p className="muted">Add your name and city to join. You’ll see the budget and reveal date as soon as you’re in.</p>
+          </div>
+        </div>
+      )}
 
       <form id="join" onSubmit={submit} noValidate>
         <Card>

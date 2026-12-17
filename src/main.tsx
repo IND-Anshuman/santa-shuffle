@@ -9,6 +9,7 @@ import './styles/global.css';
 import './styles/components.css';
 import './styles/screens.css';
 import './styles/christmas.css';
+import './styles/responsive.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

@@ -1075,3 +1075,22 @@ a.tile:hover {
   place-items: center;
   color: var(--pine);
 }
+
+.leave__note {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.heal__queue {
+  margin: -8px 0 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--marigold-tint);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.heal__stuck .btn + .card__lede,
+.heal__stuck .btn {
+  margin-bottom: 12px;
+}

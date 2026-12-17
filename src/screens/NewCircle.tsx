@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { createCircle, useStore } from '../lib/store';
-import { budget, postmarkDate, shortDate, todayIso } from '../lib/format';
+import { LIVE, createCircle, useStore } from '../lib/store';
+import { budget, postmarkDate, shortDate, todayIso, daysUntil, shipByDate, shipDaysFor } from '../lib/format';
+import { useAttempt } from '../lib/useAttempt';
 import { Page } from '../components/Page';
 import { Button, Card, Field, Select, Switch, TextInput } from '../components/ui';
 import { Postmark, Stamp } from '../components/postal';
@@ -33,9 +34,24 @@ function festiveDates() {
   ].filter((d) => d.iso > today);
 }
 
+/** Tells the organizer when gifts must ship, and warns when that's tight. */
+function shipHint(reveal: string): string | undefined {
+  if (!reveal || reveal <= todayIso()) return undefined;
+  const left = daysUntil(reveal);
+  // The real backend always sets a 7-day ship-by window.
+  const days = LIVE ? 7 : shipDaysFor(reveal);
+  if (LIVE && left <= days) {
+    return `That’s too close to ship gifts, which are due ${days} days before reveal night. Pick a date at least ${days + 2} days away, or agree to hand gifts over in person.`;
+  }
+  if (days === 0) return `That’s very soon. Gifts will need to be handed over or arrive by ${shipByDate(reveal, 0)}.`;
+  if (days < 5) return `Gifts ship by ${shipByDate(reveal, days)}. That’s only ${left - days} ${left - days === 1 ? 'day' : 'days'} to shop, so tell everyone early.`;
+  return `Gifts ship by ${shipByDate(reveal, days)}, ${days} days before reveal night.`;
+}
+
 export default function NewCircle() {
   const navigate = useNavigate();
   const meId = useStore((s) => s.meId);
+  const attempt = useAttempt();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [form, setForm] = useState({
@@ -80,8 +96,10 @@ export default function NewCircle() {
     e.preventDefault();
     if (!check(step)) return;
     if (step < STEPS.length - 1) return go(step + 1);
-    const c = createCircle({ ...form, budgetMin: Number(form.budgetMin), budgetMax: Number(form.budgetMax) });
-    navigate(`/c/${c.id}/invite`, { replace: true });
+    void attempt.run(async () => {
+      const c = await createCircle({ ...form, budgetMin: Number(form.budgetMin), budgetMax: Number(form.budgetMax) });
+      navigate(`/c/${c.id}/invite`, { replace: true });
+    });
   };
 
   const last = step === STEPS.length - 1;
@@ -103,6 +121,7 @@ export default function NewCircle() {
             variant="primary"
             block
             type="submit"
+            loading={attempt.busy}
             form="new-circle"
             icon={last ? <Check size={18} aria-hidden /> : <ArrowRight size={18} aria-hidden />}
           >
@@ -219,7 +238,7 @@ export default function NewCircle() {
                       </div>
                     </>
                   )}
-                  <Field label="Reveal night" htmlFor="reveal" error={errors.revealDate}>
+                  <Field label="Reveal night" htmlFor="reveal" error={errors.revealDate} hint={shipHint(form.revealDate)}>
                     <TextInput id="reveal" type="date" min={todayIso()} value={form.revealDate} onChange={set('revealDate')} aria-invalid={!!errors.revealDate} />
                   </Field>
                   <Switch

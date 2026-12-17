@@ -1,4 +1,5 @@
 import { Copy, Link2Off, MessageCircle } from 'lucide-react';
+import { LIVE } from '../lib/store';
 import { budget, longDate, postmarkDate } from '../lib/format';
 import { activeMembers } from '../lib/store';
 import { Page } from '../components/Page';
@@ -17,6 +18,9 @@ export default function Invite() {
   const message = `Secret Santa time! Join “${circle.name}” on Sealed Santa. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal on ${longDate(circle.revealDate)}. Nobody can peek at who drew whom.\n${link}`;
   const organizer = circle.members.find((m) => m.id === circle.organizerId);
   const closed = circle.status !== 'open';
+  // The server returns the invite token once, when the circle is created, so
+  // only the phone that created it can show the link.
+  const lost = LIVE && !circle.inviteToken;
 
   const copy = async () => {
     try {
@@ -45,6 +49,10 @@ export default function Invite() {
       {closed ? (
         <Banner tone="warn" title="The invite link has closed">
           Names have been drawn, so nobody new can join this circle.
+        </Banner>
+      ) : lost ? (
+        <Banner tone="info" title="The link lives on the phone that made this circle">
+          For safety, the invite link is shown only once, when the circle is created. Share it from that phone, or start a new circle.
         </Banner>
       ) : (
         <div className="paper invite-card">

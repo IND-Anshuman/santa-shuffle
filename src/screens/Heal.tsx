@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Check, Sparkles } from 'lucide-react';
-import { activeMembers, confirmHeal, previewHeal, useStore } from '../lib/store';
+import { activeMembers, confirmHeal, getState, previewHeal, setNoSwaps, useStore } from '../lib/store';
 import { firstName } from '../lib/format';
 import { shuffle } from '../lib/rng';
 import type { HealMode } from '../lib/types';
+import type { HealPlan } from '../lib/draw';
+import { useAttempt } from '../lib/useAttempt';
 import { Page } from '../components/Page';
-import { Button, Card } from '../components/ui';
+import { Button, ButtonLink, Card } from '../components/ui';
 import { PrivacyMeter } from '../components/bits';
 import { useToast } from '../components/Toast';
 import { NotInCircle, useCircle } from './useCircle';
@@ -18,22 +20,53 @@ const MODES: { id: HealMode; title: string; line: string; rate: string; unit: st
 ];
 
 export default function Heal() {
-  const { circle, isOrganizer } = useCircle();
+  const { circle, isOrganizer, loading } = useCircle();
   const navigate = useNavigate();
   const toast = useToast();
   const pending = useStore((s) => (circle ? s.pending[circle.id] : undefined));
+  const waiting = useStore((s) => (circle ? (s.queue[circle.id] ?? []).length : 0));
   const [mode, setMode] = useState<HealMode>(circle?.healMode ?? 'ripple');
-  const [busy, setBusy] = useState(false);
+  const confirm = useAttempt();
+  const check = useAttempt();
+  const [plan, setPlan] = useState<HealPlan | null>(null);
+  const [asked, setAsked] = useState(false);
 
-  // Organizer sees counts only, never who changed: dots are shuffled.
-  const plan = useMemo(() => (circle && pending ? previewHeal(circle.id, mode) : null), [circle, pending, mode]);
+  // Re-check the options when something that changes them changes, not on every
+  // background refresh (which hands us a new circle object each time).
+  const circleId = circle?.id;
+  const dropperId = pending?.userId;
+  const signature = circle ? `${circle.noSwaps}|${circle.rules.length}|${circle.members.length}` : '';
+  useEffect(() => {
+    if (!circleId || !dropperId) return;
+    let alive = true;
+    void check.run(() => previewHeal(circleId, mode), { quiet: false }).then((p) => {
+      if (!alive) return;
+      setPlan(p ?? null);
+      setAsked(true);
+    });
+    return () => {
+      alive = false;
+    };
+    // The signature stands in for the circle's settings.
+  }, [circleId, dropperId, mode, signature]);
+
   const dots = useMemo(
     () => (plan ? shuffle(Array.from({ length: plan.remaining }, (_, i) => ({ id: `d${i}`, changed: i < plan.notified }))) : []),
     [plan],
   );
 
-  if (!circle) return <NotInCircle />;
-  if (!isOrganizer || !pending || !plan) return <Navigate to={`/c/${circle.id}`} replace />;
+  if (!circle) return <NotInCircle loading={loading} />;
+  if (!isOrganizer || !pending) return <Navigate to={`/c/${circle.id}`} replace />;
+  if (!plan) {
+    // First answer still on its way, or the server refused (the toast says why).
+    return asked ? (
+      <Navigate to={`/c/${circle.id}`} replace />
+    ) : (
+      <Page back={`/c/${circle.id}`} title={circle.name}>
+        <p className="muted-night" role="status">Checking your options…</p>
+      </Page>
+    );
+  }
 
   const dropper = circle.members.find((m) => m.id === pending.userId);
   const left = activeMembers(circle).length - 1;
@@ -46,14 +79,22 @@ export default function Heal() {
         <Button
           variant="primary"
           block
-          loading={busy}
+          loading={confirm.busy}
           disabled={!plan.possible}
           icon={<Sparkles size={18} aria-hidden />}
           onClick={async () => {
-            setBusy(true);
-            await confirmHeal(circle.id, plan);
+            const done = await confirm.run(async () => {
+              await confirmHeal(circle.id, plan);
+              return true;
+            });
+            if (!done) return;
+            const next = getState().pending[circle.id];
             toast(`Repaired. ${plan.notified} ${plan.notified === 1 ? 'person was' : 'people were'} told privately.`);
-            navigate(`/c/${circle.id}`, { replace: true });
+            setMode('ripple');
+            setPlan(null);
+            setAsked(false);
+            // Someone else dropped out too: go straight to their repair.
+            navigate(next ? `/c/${circle.id}/heal` : `/c/${circle.id}`, { replace: true });
           }}
         >
           Repair and reseal
@@ -64,6 +105,11 @@ export default function Heal() {
       <p className="muted-night screen-lede">
         Pick how to fill the gap. You’ll only ever see how many people change, never who.
       </p>
+      {waiting > 0 && (
+        <p className="heal__queue num">
+          {waiting} more {waiting === 1 ? 'person has' : 'people have'} dropped out. You’ll repair {waiting === 1 ? 'that' : 'those'} next, one at a time.
+        </p>
+      )}
 
       <fieldset className="modes">
         <legend className="visually-hidden">Repair method</legend>
@@ -94,6 +140,35 @@ export default function Heal() {
         )}
         <p className="field__hint num">{left} people left in the circle. People who marked their gift as bought are never moved.</p>
       </Card>
+
+      {!plan.possible && (
+        <Card className="heal__stuck">
+          <h2 className="card__title">Ways to unstick it</h2>
+          {circle.noSwaps && (
+            <>
+              <p className="card__lede muted">
+                “No swaps” stops two people buying for each other. With only {left} left, that may be what blocks every option.
+              </p>
+              <Button variant="secondary" block onClick={() => void check.run(() => setNoSwaps(circle.id, false))}>
+                Allow swaps for this circle
+              </Button>
+            </>
+          )}
+          {circle.rules.length > 0 && (
+            <>
+              <p className="card__lede muted">A pair rule might be blocking it. You can edit rules while this repair is waiting.</p>
+              <ButtonLink to={`/c/${circle.id}/rules`} variant="secondary" block>
+                Edit pair rules ({circle.rules.length})
+              </ButtonLink>
+            </>
+          )}
+          {!circle.noSwaps && circle.rules.length === 0 && (
+            <p className="card__lede muted">
+              Private vetoes leave nobody free to take the gap. Ask people to loosen them, or ask {dropper ? firstName(dropper.name) : 'them'} if they can stay.
+            </p>
+          )}
+        </Card>
+      )}
     </Page>
   );
 }

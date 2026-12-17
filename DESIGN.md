@@ -257,3 +257,12 @@ Added 2026-12-17 at the user's request ("moving objects, progressive UIs, animat
 - **New circle wizard:** three steps (name, budget, reveal night) with a striped red progress bar, slide transitions in the direction of travel, per-step validation, gift-icon budget quick picks, festive date quick picks (Christmas Eve, Christmas Day, New Year's Eve), and a live preview postcard on the last step.
 - **Ship-by bar** on the Santa screen: days left to ship, pine when calm, marigold within 6 days, cranberry within 2, solid pine once bought.
 - **Transitions:** each screen's content fades up 14px on arrival; sign-in slides between the email and code steps.
+
+## Screen Sizes
+
+Rules live in `src/styles/responsive.css`, loaded last.
+
+- **Phone (under 700px):** one 440px column, unchanged.
+- **Tablet (700px+):** a 560px reading column, edge-to-edge top bar, fairy lights and sky; the sky switches to a 1200-wide scene (more stars and trees, moon and cottage to the right, slower sleigh). Sign-in's card floats over the snow line. The envelope caps at 420px.
+- **Desktop (1000px+):** "wide" pages (home, circle, reveal) open to 1120px. Home shows postcards in a grid. The lobby puts the wreath and gifts on the left and actions and members on the right; the drawn screen puts the envelope left and actions right; reveal puts the ring and "your Santa" left and the checks and pairings right. The left column is sticky. Forms (wishlist, rules, new circle, leave, repair) stay in the 560px column.
+- The primary action bar stays at the bottom, capped at 480px wide. Every navigation starts at the top of the page.

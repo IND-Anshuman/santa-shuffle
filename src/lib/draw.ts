@@ -6,10 +6,19 @@ import type { HealMode, UserId } from './types';
 export type Assignment = Record<UserId, UserId>;
 export type Allowed = (giver: UserId, recipient: UserId) => boolean;
 
-export function solve(ids: readonly UserId[], allowed: Allowed, noSwaps: boolean): Assignment | null {
-  const givers = shuffle(ids);
-  const used = new Set<UserId>();
-  const out: Assignment = {};
+/**
+ * Assign every id a recipient. `fixed` pairs are kept as they are (people who
+ * already bought their gift); only the rest are drawn.
+ */
+export function solve(
+  ids: readonly UserId[],
+  allowed: Allowed,
+  noSwaps: boolean,
+  fixed: Assignment = {},
+): Assignment | null {
+  const givers = shuffle(ids.filter((g) => !(g in fixed)));
+  const used = new Set<UserId>(Object.values(fixed));
+  const out: Assignment = { ...fixed };
   let steps = 0;
 
   const place = (i: number): boolean => {
@@ -55,6 +64,7 @@ export function planHeal(
   allowed: Allowed,
   noSwaps: boolean,
   bought: ReadonlySet<UserId>,
+  noDecoy: ReadonlySet<UserId> = new Set(),
 ): HealPlan {
   const G = Object.keys(assign).find((g) => assign[g] === leaving)!;
   const R = assign[leaving];
@@ -70,6 +80,15 @@ export function planHeal(
     return true;
   };
 
+  // People who already bought keep their recipient, even in a full redraw.
+  // The dropout's Santa can't be kept: their recipient is gone.
+  const pinned: Assignment = Object.fromEntries(
+    Object.keys(base)
+      .filter((g) => g !== G && bought.has(g))
+      .map((g) => [g, base[g]]),
+  );
+  const free = remaining - Object.keys(pinned).length;
+
   const result = (mode: HealMode, next: Assignment): HealPlan => {
     const changed = Object.keys(next).filter((g) => next[g] !== assign[g]);
     return {
@@ -80,7 +99,7 @@ export function planHeal(
       changed,
       notified: changed.length,
       remaining,
-      coverOneIn: mode === 'full' ? remaining - 1 : Math.max(1, changed.length),
+      coverOneIn: mode === 'full' ? Math.max(1, free - 1) : Math.max(1, changed.length),
       weak,
     };
   };
@@ -92,7 +111,7 @@ export function planHeal(
   };
 
   const tryRipple = (k: number): Assignment | null => {
-    const candidates = Object.keys(base).filter((c) => c !== G && c !== R && !bought.has(c));
+    const candidates = Object.keys(base).filter((c) => c !== G && c !== R && !bought.has(c) && !noDecoy.has(c));
     const groups: UserId[][] =
       k === 2
         ? shuffle(candidates.flatMap((a, i) => candidates.slice(i + 1).map((b) => [a, b])))
@@ -112,7 +131,7 @@ export function planHeal(
     return null;
   };
 
-  const tryFull = (): Assignment | null => solve(Object.keys(base), allowed, noSwaps);
+  const tryFull = (): Assignment | null => solve(Object.keys(base), allowed, noSwaps, pinned);
 
   if (requested === 'full') {
     const n = tryFull();

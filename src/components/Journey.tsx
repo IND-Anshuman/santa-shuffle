@@ -28,7 +28,7 @@ export interface JourneyState {
   next: string;
 }
 
-export function journeyFor(circle: Circle, meId: string, opened: boolean): JourneyState {
+export function journeyFor(circle: Circle, meId: string, opened: boolean, leaving = false): JourneyState {
   const me = circle.members.find((m) => m.id === meId);
   const revealed = isRevealOpen(circle);
   if (revealed) return { done: 5, next: 'Reveal night is here. See who your Santa was.' };
@@ -41,6 +41,7 @@ export function journeyFor(circle: Circle, meId: string, opened: boolean): Journ
   }
   if (circle.status === 'drawing') return { done: 1, next: 'Drawing names and sealing envelopes…' };
   if (circle.status === 'failed') return { done: 1, next: 'The draw needs a fix before it can run.' };
+  if (leaving) return { done: 2, next: 'You’ve dropped out. Waiting for the organizer to repair the draw.' };
   if (!opened) return { done: 2, next: 'Your envelope is ready. Break the seal.' };
   if (!me?.boughtAt) return { done: 3, next: `Buy and ship by ${shipByDate(circle.revealDate, circle.shipByDays)}.` };
   return { done: 4, next: `All set. Reveal on ${mediumDate(circle.revealDate)}.` };

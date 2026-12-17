@@ -76,3 +76,42 @@ export function shortHash(hex: string): string {
 export function mediumDate(iso: string): string {
   return medFmt.format(parseDay(iso));
 }
+
+/** Days between today and a yyyy-mm-dd date (negative if past). */
+export function daysUntil(iso: string): number {
+  const d = parseDay(iso);
+  const t = new Date();
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  return Math.round((d.getTime() - today.getTime()) / 86400000);
+}
+
+/**
+ * How many days before reveal night gifts should ship. Normally 5, but a
+ * reveal that's close gets a shorter window so the date is never already past.
+ */
+export function shipDaysFor(revealIso: string): number {
+  return Math.max(0, Math.min(5, daysUntil(revealIso) - 2));
+}
+
+/** A clean web link, or null if it isn't one. Adds https:// when missing. */
+export function cleanLink(input: string): string | null {
+  const raw = input.trim();
+  if (!raw) return null;
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const u = new URL(withScheme);
+    if (!u.hostname.includes('.') || /\s/.test(raw)) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** The site name to show for a link, never throwing on old or odd data. */
+export function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return 'link';
+  }
+}

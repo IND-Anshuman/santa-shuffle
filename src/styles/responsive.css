@@ -1,0 +1,222 @@
+/*
+ * Phones get one 440px column (unchanged).
+ * Tablets and up get a 560px reading column.
+ * Desktops (1000px+) widen the "wide" pages (home, circle, reveal) to 1120px
+ * with two columns; forms stay in the reading column.
+ */
+
+/* ---------- shell ---------- */
+.page {
+  --w: var(--column);
+  max-width: none;
+  margin: 0;
+}
+
+.topbar__row,
+.page__main {
+  width: 100%;
+  max-width: var(--w);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.action-bar > * {
+  max-width: min(calc(var(--w) - 32px), 480px);
+}
+
+.split__a:empty {
+  display: none;
+}
+
+/* Close the hairline gap under the sky on fractional scales. */
+.sky__art {
+  height: calc(100% + 1px);
+}
+
+/* ---------- tablet and up ---------- */
+@media (min-width: 700px) {
+  :root {
+    --column: 560px;
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  .page__main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .topbar__row {
+    height: 60px;
+    padding: 0 12px;
+  }
+
+  /* The sky runs edge to edge; its words line up with the page column. */
+  .sky--bleed {
+    width: 100vw;
+    margin: -4px calc(50% - 50vw) 16px;
+  }
+
+  .sky__content {
+    max-width: var(--w, var(--column));
+    margin: 0 auto;
+    padding: 40px 24px 0;
+  }
+
+  .home-sky {
+    height: 320px !important;
+  }
+
+  .home-sky h1 {
+    font-size: 2.5rem;
+  }
+
+  .home-sky__line {
+    font-size: var(--step-0);
+  }
+
+  .countdown__cell {
+    min-width: 68px;
+    padding: 8px 10px 6px;
+  }
+
+  .countdown__digits {
+    font-size: 1.875rem;
+    height: 2.1rem;
+    line-height: 2.1rem;
+  }
+
+  /* Sign-in: a full-width sky, the card floats over the snow line. */
+  .signin {
+    max-width: none;
+  }
+
+  .signin__sky {
+    height: 400px !important;
+  }
+
+  .signin__sky .sky__content {
+    padding-top: 44px;
+  }
+
+  .signin__sky h1 {
+    font-size: 3.25rem;
+    margin-top: 10px;
+  }
+
+  .signin__card {
+    position: relative;
+    z-index: 2;
+    max-width: calc(var(--column) - 48px);
+    margin: -56px auto 0;
+    box-shadow: 0 0 0 1px var(--paper-line), 0 24px 48px -28px rgba(12, 22, 49, 0.45);
+  }
+
+  /* Envelope stays a hand-held size. */
+  .envelope-wrap .envelope__stage {
+    width: min(calc(100% + 16px), 420px);
+    margin-inline: auto;
+  }
+
+  .ring {
+    width: min(100%, 420px);
+  }
+}
+
+/* ---------- desktop ---------- */
+@media (min-width: 1000px) {
+  .page--wide {
+    --w: 1120px;
+  }
+
+  .page--wide .page__main {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .page--wide .sky__content {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .page--wide .circle-head {
+    max-width: 680px;
+  }
+
+  .page--wide .circle-list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .page--wide .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    margin-top: 8px;
+  }
+
+  .page--wide .split:has(> .split__a:empty) {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  .page--wide .split__a {
+    position: sticky;
+    top: 96px;
+  }
+
+  .page--wide .split__b > .tiles:first-child,
+  .page--wide .split__b > .card:first-child {
+    margin-top: 0;
+  }
+
+  .page--wide .ring {
+    width: min(100%, 480px);
+  }
+
+  .page--wide .split--reveal .ring {
+    width: min(100%, 500px);
+  }
+
+  .page--wide .envelope-wrap--sealed {
+    margin-top: 0;
+  }
+
+  .page--wide .envelope-wrap .envelope__stage {
+    width: min(100%, 440px);
+  }
+
+  .page--wide .drawing {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .page--wide .draw-stage .ring,
+  .page--wide > .page__main > .draw-stage {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Hover lifts only where there is a mouse. */
+  @media (hover: hover) {
+    a.postcard:hover {
+      transform: translateY(-3px) rotate(-0.4deg);
+    }
+  }
+}
+
+/* First paint while the saved session is checked. */
+.boot {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #0f1b38;
+}
+
+.home-signout {
+  margin: var(--s-6, 24px) 0 0;
+  text-align: center;
+}

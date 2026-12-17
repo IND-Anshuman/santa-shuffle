@@ -1,9 +1,15 @@
-// In-browser mock of the backend. Same shape of calls the Amplify client will
-// make later, so screens don't change when we wire the real API in.
+// The app's state, and every action a screen can take.
+//
+// Two backends sit behind the same calls. With amplify_outputs.json present
+// (LIVE), actions go to the real API through ./live and the state is a cache of
+// what the server returned. Without it, everything runs in this browser as a
+// demo, so the frontend works on its own.
 import { useSyncExternalStore } from 'react';
+import { LIVE } from './backend';
+import * as live from './live';
 import { buildReceipt, verifyReveal, type Pairing, type VerifyOutput } from './receipt';
 import { planHeal, solve, type Allowed, type HealPlan } from './draw';
-import { firstName, todayIso } from './format';
+import { shipDaysFor, firstName, todayIso } from './format';
 import { uid } from './rng';
 import {
   ME,
@@ -43,14 +49,60 @@ export interface State {
   opened: Record<string, boolean>;
   notices: Notice[];
   pending: Record<CircleId, PendingDropout | undefined>;
+  /** People who dropped out while another repair was still waiting. */
+  queue: Record<CircleId, PendingDropout[]>;
   drawStep: Record<CircleId, number>;
   forceReveal: Record<CircleId, boolean>;
   tampered: Record<CircleId, boolean>;
+  // ----- live backend only -----
+  /** False until the saved session has been checked. */
+  ready: boolean;
+  /** The list of my circles has been read from the server at least once. */
+  listed: boolean;
+  /** Server's word on whether reveal night has started (its time zone, not ours). */
+  revealOpen: Record<CircleId, boolean>;
+  /** Organizer-only explanation of a failed draw. */
+  trouble: Record<CircleId, string | null>;
+  /** A draw or repair whose worker stopped; calling again resumes it. */
+  stalled: Record<CircleId, boolean>;
+  /** The server keeps pairs only; the couple/family label is kept on this phone. */
+  ruleLabels: Record<string, RuleLabel>;
+  /** Invite tokens are returned once, at creation. */
+  invites: Record<CircleId, string>;
+  synced: Record<CircleId, 'loading' | 'ok' | 'missing'>;
+  /** Own wishlist and vetoes have been read from the server. */
+  mineLoaded: Record<CircleId, boolean>;
+  /** Wishlist row exists on the server (update rather than create). */
+  wishlistSaved: Record<CircleId, boolean>;
+  /** Envelope version last opened on this phone, per circle:me. */
+  seen: Record<string, number>;
 }
 
-const KEY = 'sealed-santa-demo';
+const KEY = LIVE ? 'sealed-santa' : 'sealed-santa-demo';
+/** In live mode only these stay on the phone. Recipients and pairings never do. */
+const KEPT_LIVE = ['opened', 'seen', 'ruleLabels', 'invites'] as const;
 
 function fresh(): State {
+  const empty = {
+    ready: !LIVE,
+    listed: !LIVE,
+    revealOpen: {},
+    trouble: {},
+    stalled: {},
+    ruleLabels: {},
+    invites: {},
+    synced: {},
+    mineLoaded: {},
+    wishlistSaved: {},
+    seen: {},
+  };
+  if (LIVE) {
+    return {
+      v: 3, meId: null, users: [], circles: [], wishlists: {}, vetoes: {}, sealed: {}, receipts: {},
+      opened: {}, notices: [], pending: {}, queue: {}, drawStep: {}, forceReveal: {}, tampered: {},
+      ...empty,
+    };
+  }
   return {
     v: 3,
     meId: null,
@@ -63,9 +115,11 @@ function fresh(): State {
     opened: {},
     notices: seedNotices(),
     pending: {},
+    queue: {},
     drawStep: {},
     forceReveal: {},
     tampered: {},
+    ...empty,
   };
 }
 
@@ -74,7 +128,12 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as State;
-      if (s.v === 3) return s;
+      if (LIVE) {
+        const kept = Object.fromEntries(KEPT_LIVE.map((key) => [key, s[key] ?? {}]));
+        return { ...fresh(), ...kept };
+      }
+      // Older saved demos may miss newer fields; fill them from a fresh state.
+      if (s.v === 3) return { ...fresh(), ...s, ready: true };
     }
   } catch {
     /* fall through to a fresh demo */
@@ -89,7 +148,8 @@ function set(next: Partial<State> | ((s: State) => Partial<State>)) {
   const patch = typeof next === 'function' ? next(state) : next;
   state = { ...state, ...patch };
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const saved = LIVE ? Object.fromEntries(KEPT_LIVE.map((key) => [key, state[key]])) : state;
+    localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {
     /* private mode, ignore */
   }
@@ -107,6 +167,9 @@ export function useStore<T>(select: (s: State) => T): T {
 }
 
 export const getState = () => state;
+/** For ./live only: write fetched data into the cache. */
+export const patchState = set;
+export { LIVE };
 
 // ---------- helpers ----------
 
@@ -151,6 +214,7 @@ function pairingsOf(c: Circle, sealed: Record<UserId, SealedRow>): Pairing[] {
 
 /** Seeded circles start with sealed rows but no receipt; build it once. */
 export async function ensureReceipts() {
+  if (LIVE) return;
   for (const c of state.circles) {
     if ((c.status === 'drawn') && !state.receipts[c.id]?.length && state.sealed[c.id]) {
       const r = await buildReceipt(c.id, pairingsOf(c, state.sealed[c.id]), 1);
@@ -173,6 +237,7 @@ export function signIn(email: string): User {
 }
 
 export function signOut() {
+  if (LIVE) return void live.signOut();
   set({ meId: null });
 }
 
@@ -193,7 +258,8 @@ export interface NewCircleInput {
   myCity: string;
 }
 
-export function createCircle(input: NewCircleInput): Circle {
+export async function createCircle(input: NewCircleInput): Promise<Circle> {
+  if (LIVE) return live.createCircle(input);
   const me = state.meId!;
   const circle: Circle = {
     id: uid('c-'),
@@ -202,7 +268,7 @@ export function createCircle(input: NewCircleInput): Circle {
     budgetMax: input.budgetMax,
     currency: input.currency,
     revealDate: input.revealDate,
-    shipByDays: 5,
+    shipByDays: shipDaysFor(input.revealDate),
     status: 'open',
     noSwaps: input.noSwaps,
     healMode: 'ripple',
@@ -219,6 +285,8 @@ export function createCircle(input: NewCircleInput): Circle {
 export type JoinError = 'not-found' | 'bad-link' | 'closed' | 'full';
 
 export function checkInvite(circleId: string, token: string): JoinError | null {
+  // The server only answers this when you actually join.
+  if (LIVE) return token ? null : 'bad-link';
   const c = state.circles.find((x) => x.id === circleId);
   if (!c) return 'not-found';
   if (c.inviteToken !== token) return 'bad-link';
@@ -227,7 +295,8 @@ export function checkInvite(circleId: string, token: string): JoinError | null {
   return null;
 }
 
-export function joinCircle(circleId: string, token: string, name: string, city: string): JoinError | null {
+export async function joinCircle(circleId: string, token: string, name: string, city: string): Promise<JoinError | null> {
+  if (LIVE) return live.joinCircle(circleId, token, name, city);
   const err = checkInvite(circleId, token);
   if (err) return err;
   const me = state.meId!;
@@ -243,23 +312,28 @@ export function joinCircle(circleId: string, token: string, name: string, city: 
   return null;
 }
 
-export function saveWishlist(circleId: string, w: Wishlist) {
+export async function saveWishlist(circleId: string, w: Wishlist) {
+  if (LIVE) return live.saveWishlist(circleId, w);
   set((s) => ({ wishlists: { ...s.wishlists, [k(circleId, s.meId!)]: w } }));
 }
 
-export function setVetoes(circleId: string, ids: UserId[]) {
+export async function setVetoes(circleId: string, ids: UserId[]) {
+  if (LIVE) return live.setVetoes(circleId, ids);
   set((s) => ({ vetoes: { ...s.vetoes, [k(circleId, s.meId!)]: ids.slice(0, 2) } }));
 }
 
-export function addRule(circleId: string, a: UserId, b: UserId, label: RuleLabel) {
+export async function addRule(circleId: string, a: UserId, b: UserId, label: RuleLabel) {
+  if (LIVE) return live.addRule(circleId, a, b, label);
   patchCircle(circleId, (c) => ({ ...c, rules: [...c.rules, { id: uid('r-'), a, b, label } as PairRule] }));
 }
 
-export function removeRule(circleId: string, ruleId: string) {
+export async function removeRule(circleId: string, ruleId: string) {
+  if (LIVE) return live.removeRule(circleId, ruleId);
   patchCircle(circleId, (c) => ({ ...c, rules: c.rules.filter((r) => r.id !== ruleId) }));
 }
 
-export function setNoSwaps(circleId: string, noSwaps: boolean) {
+export async function setNoSwaps(circleId: string, noSwaps: boolean) {
+  if (LIVE) return live.setNoSwaps(circleId, noSwaps);
   patchCircle(circleId, (c) => ({ ...c, noSwaps }));
 }
 
@@ -268,6 +342,7 @@ export function setNoSwaps(circleId: string, noSwaps: boolean) {
 export const DRAW_STEPS = ['Checking the circle', 'Drawing names', 'Sealing envelopes', 'Publishing the receipt'];
 
 export async function startDraw(circleId: string) {
+  if (LIVE) return live.startDraw(circleId);
   const c0 = state.circles.find((c) => c.id === circleId);
   if (!c0 || (c0.status !== 'open' && c0.status !== 'failed')) return;
   patchCircle(circleId, (c) => ({ ...c, status: 'drawing' }));
@@ -317,11 +392,13 @@ export async function startDraw(circleId: string) {
   }));
 }
 
-export function openEnvelope(circleId: string) {
+export async function openEnvelope(circleId: string) {
+  if (LIVE) return live.openEnvelope(circleId);
   set((s) => ({ opened: { ...s.opened, [k(circleId, s.meId!)]: true } }));
 }
 
-export function markBought(circleId: string, bought: boolean) {
+export async function markBought(circleId: string, bought: boolean) {
+  if (LIVE) return live.markBought(circleId, bought);
   const me = state.meId!;
   patchCircle(circleId, (c) => ({
     ...c,
@@ -331,12 +408,25 @@ export function markBought(circleId: string, bought: boolean) {
 
 // ---------- dropout and Ripple Heal ----------
 
-export function leaveCircle(circleId: string) {
+export async function leaveCircle(circleId: string) {
+  if (LIVE) return live.leaveCircle(circleId);
   const me = state.meId!;
   const c = state.circles.find((x) => x.id === circleId)!;
   const name = c.members.find((m) => m.id === me)?.name ?? 'Someone';
   if (c.status !== 'drawn') {
     patchCircle(circleId, (x) => ({ ...x, members: x.members.filter((m) => m.id !== me) }));
+    return;
+  }
+  if (isLeaving(state, circleId, me)) return;
+  // One repair at a time: a second dropout waits in line instead of replacing the first.
+  if (state.pending[circleId]) {
+    set((s) => ({
+      queue: { ...s.queue, [circleId]: [...(s.queue[circleId] ?? []), { userId: me, at: now() }] },
+      notices: [
+        notice(c.organizerId, circleId, 'dropout', `${firstName(name)} can't make it either. You'll repair this one next.`),
+        ...s.notices,
+      ],
+    }));
     return;
   }
   set((s) => ({
@@ -348,7 +438,33 @@ export function leaveCircle(circleId: string) {
   }));
 }
 
-export function previewHeal(circleId: string, mode: HealMode): HealPlan | null {
+/** True while this person has asked to drop out and the repair hasn't happened yet. */
+export function isLeaving(s: State, circleId: string, userId: string): boolean {
+  return s.pending[circleId]?.userId === userId || (s.queue[circleId] ?? []).some((q) => q.userId === userId);
+}
+
+/** The real API has no undo for leaving yet, so only the demo offers it. */
+export const canUndoLeave = !LIVE;
+
+/** Take back "I can't make it" before the organizer repairs the draw. */
+export function cancelLeave(circleId: string) {
+  const me = state.meId!;
+  const c = state.circles.find((x) => x.id === circleId);
+  if (!c || !isLeaving(state, circleId, me)) return;
+  const name = c.members.find((m) => m.id === me)?.name ?? 'Someone';
+  set((s) => {
+    const rest = (s.queue[circleId] ?? []).filter((q) => q.userId !== me);
+    const wasCurrent = s.pending[circleId]?.userId === me;
+    return {
+      pending: { ...s.pending, [circleId]: wasCurrent ? rest[0] : s.pending[circleId] },
+      queue: { ...s.queue, [circleId]: wasCurrent ? rest.slice(1) : rest },
+      notices: [notice(c.organizerId, circleId, 'joined', `${firstName(name)} can make it after all. No repair needed.`), ...s.notices],
+    };
+  });
+}
+
+export async function previewHeal(circleId: string, mode: HealMode): Promise<HealPlan | null> {
+  if (LIVE) return live.previewHeal(circleId, mode);
   const c = state.circles.find((x) => x.id === circleId);
   const p = state.pending[circleId];
   const sealed = state.sealed[circleId];
@@ -357,10 +473,13 @@ export function previewHeal(circleId: string, mode: HealMode): HealPlan | null {
     activeMembers(c).filter((m) => sealed[m.id]).map((m) => [m.id, sealed[m.id].recipientId]),
   );
   const bought = new Set(c.members.filter((m) => m.boughtAt).map((m) => m.id));
-  return planHeal(assign, p.userId, mode, allowedFor(c, state.vetoes), c.noSwaps, bought);
+  // People waiting to drop out next shouldn't be used as decoys.
+  const waiting = new Set((state.queue[circleId] ?? []).map((q) => q.userId));
+  return planHeal(assign, p.userId, mode, allowedFor(c, state.vetoes), c.noSwaps, bought, waiting);
 }
 
 export async function confirmHeal(circleId: string, plan: HealPlan) {
+  if (LIVE) return live.confirmHeal(circleId, plan);
   const c = state.circles.find((x) => x.id === circleId)!;
   const p = state.pending[circleId]!;
   const prevSealed = state.sealed[circleId];
@@ -369,7 +488,17 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
   for (const [g, r] of Object.entries(plan.next)) {
     sealed[g] = plan.changed.includes(g) ? { recipientId: r, salt: saltHex(), version } : prevSealed[g];
   }
-  const left = { ...c, members: c.members.map((m) => (m.id === p.userId ? { ...m, leftAt: now() } : m)) };
+  const lostRecipient = Object.keys(prevSealed).find((g) => prevSealed[g].recipientId === p.userId);
+  const left = {
+    ...c,
+    members: c.members.map((m) =>
+      m.id === p.userId
+        ? { ...m, leftAt: now() }
+        : plan.changed.includes(m.id)
+          ? { ...m, boughtAt: undefined }
+          : m,
+    ),
+  };
   const prev = state.receipts[circleId]?.[state.receipts[circleId].length - 1];
   const receipt = await buildReceipt(c.id, pairingsOf(left, sealed), version, prev);
 
@@ -377,13 +506,22 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
   set((s) => ({
     sealed: { ...s.sealed, [circleId]: sealed },
     receipts: { ...s.receipts, [circleId]: [...(s.receipts[circleId] ?? []), { ...receipt, createdAt: now() }] },
-    pending: { ...s.pending, [circleId]: undefined },
+    // The next person in line (if any) becomes the repair to do.
+    pending: { ...s.pending, [circleId]: (s.queue[circleId] ?? [])[0] },
+    queue: { ...s.queue, [circleId]: (s.queue[circleId] ?? []).slice(1) },
     opened: Object.fromEntries(
       Object.entries(s.opened).filter(([key]) => !plan.changed.some((g) => key === k(circleId, g))),
     ),
     notices: [
       ...plan.changed.map((g) =>
-        notice(g, circleId, 'recipient-changed', `Your recipient in ${c.name} has changed. Open your envelope again.`),
+        notice(
+          g,
+          circleId,
+          'recipient-changed',
+          g === lostRecipient && c.members.find((m) => m.id === g)?.boughtAt
+            ? `Your recipient in ${c.name} dropped out after you’d bought their gift. Keep it, or pass it on. Your new person is in your envelope.`
+            : `Your recipient in ${c.name} has changed. Open your envelope again.`,
+        ),
       ),
       ...s.notices,
     ],
@@ -393,6 +531,7 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
 // ---------- reveal ----------
 
 export function isRevealOpen(c: Circle, s: State = state): boolean {
+  if (LIVE) return !!s.revealOpen[c.id];
   return c.status === 'drawn' && (todayIso() >= c.revealDate || !!s.forceReveal[c.id]);
 }
 
@@ -402,6 +541,7 @@ export interface RevealData {
 }
 
 export async function revealCircle(circleId: string): Promise<RevealData | null> {
+  if (LIVE) return live.revealCircle(circleId);
   const c = state.circles.find((x) => x.id === circleId);
   const sealed = state.sealed[circleId];
   const receipts = state.receipts[circleId] ?? [];
@@ -447,6 +587,7 @@ export async function revealCircle(circleId: string): Promise<RevealData | null>
 // ---------- notices and demo ----------
 
 export function markNoticesRead(ids: string[]) {
+  if (LIVE) void live.markNoticesRead(ids);
   set((s) => ({ notices: s.notices.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n)) }));
 }
 
