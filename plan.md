@@ -27,13 +27,15 @@ Three things set it apart from a plain draw app:
 | P1 | Draw receipt verified in the browser |
 | P1 | Why-not explainer when no draw is possible |
 | P1 | Reveal night: the ring lights up link by link with live verification ticks |
-| P2 | Clue drip and "guess your Santa" |
-| P2 | Ship-by reminders (EventBridge Scheduler) |
-| P2 | Anonymous question relay between Santa and recipient |
-| P2 | Gift ideas from the wishlist inside the budget (Bedrock, labelled as AI) |
-| P2 | Delete all circle data 30 days after reveal (DynamoDB TTL) |
+| P2 (cut for now) | Clue drip and "guess your Santa" |
+| P2 (cut for now) | Ship-by reminders (EventBridge Scheduler) |
+| P2 (cut for now) | Anonymous question relay between Santa and recipient |
+| P2 (cut for now) | Gift ideas from the wishlist inside the budget (Bedrock, labelled as AI) |
+| P2 (cut for now) | Delete all circle data 30 days after reveal (DynamoDB TTL) |
 
-If time runs short, cut from the bottom of P2 upward. P0 and Ripple Heal always stay.
+**Deadline:** the event ends on 20 December, so we finish on 19 December. With three days (17 to 19 December), all of P2 is cut for now. The why-not explainer ships as a simple message first, and the full version only if there's time. P0 and Ripple Heal always stay.
+
+**Notifications:** in-app and WhatsApp only for now, no email notifications. The only email the app sends is the sign-in code.
 
 ## How it works
 
@@ -81,7 +83,7 @@ After a heal, a new root is appended that links to the previous one and records 
 | Public pair rules | If named in one | Yes | No | Readable |
 | Receipt | Yes | Yes | Yes | Readable |
 
-Each sealed record is encrypted with KMS using an encryption context of circle id and giver id, so a copied ciphertext will not decrypt elsewhere. The key policy grants Decrypt to the draw, open and heal function roles only. Logs never contain recipient names.
+Each sealed record is encrypted with KMS using an encryption context of circle id and giver id, so a copied ciphertext will not decrypt elsewhere. The key policy grants Decrypt to the open, heal and reveal function roles only, and reveal refuses to run before the reveal date. Vetoes use a separate key. Logs never contain recipient names.
 
 The honest limit: the person who owns the AWS account can still edit a key policy. The claim is "no member, organizer or database screenshot reveals a pairing, and every key use is audited", not "nobody can ever see it".
 
@@ -111,21 +113,18 @@ flowchart TD
 ### DrawCircle workflow
 
 1. Validate the circle: at least three active members.
-2. Solve with the solver module. If there is no valid draw, go to step 6.
-3. Seal each pairing with KMS.
-4. Publish the receipt.
-5. Notify members that their envelope is ready.
-6. On failure, run the why-not explainer.
+2. Solve and seal in the same function, so plaintext pairings never pass between states (Step Functions keeps every state's input and output in its history). If there is no valid draw, go to step 5.
+3. Publish the receipt.
+4. Notify members in the app that their envelope is ready. The organizer gets a "Tell the group" WhatsApp button with a message that names nobody.
+5. On failure, show the why-not explainer.
 
 The execution name is the circle id plus a version number, so pressing Draw twice cannot start two draws.
 
 ### HealCircle workflow
 
-1. Open the sealed pairings in memory.
-2. Choose decoys and re-solve over the affected givers.
-3. Re-seal only the changed pairings.
-4. Append a receipt linked to the previous root.
-5. Notify exactly the people whose recipient changed.
+1. Open the sealed pairings in memory, choose decoys, re-solve over the affected givers and re-seal only the changed pairings, all in one function.
+2. Append a receipt linked to the previous root.
+3. Notify exactly the people whose recipient changed, in the app only. No WhatsApp message here, because the organizer would have to message them and would learn who the decoys were.
 
 ### Data model
 
@@ -168,30 +167,31 @@ Copy is warm and short. Write "nobody in this circle can read it", not "even we 
 
 ## Build order
 
-### Phase 1: core app live
+### Phase 1: core app live (Thu 17 December)
 
 - [ ] Scaffold Amplify Gen 2 (React, Vite, TypeScript) and deploy to Amplify Hosting from `main`
-- [ ] Email one-time code sign-in (fall back to email and password if it needs extra setup)
+- [ ] Email one-time code sign-in (fall back to email and password after one hour)
 - [ ] Circle, Member and Wishlist models
 - [ ] Screens 1 to 5: create circle, invite, join, wishlist, lobby
 - [ ] Solver module with property tests: always a valid assignment, nobody draws themselves, rules and vetoes respected, no mutual swaps when switched on
 
-### Phase 2: sealed draw (P0 complete)
+### Phase 2: sealed draw, P0 complete (Fri 18 December)
 
 - [ ] KMS key, seal and open functions, Sealed table outside the GraphQL schema
 - [ ] DrawCircle Step Functions workflow as an Amplify custom resource
 - [ ] Sealed envelope and Santa view, with wishlist reads checked against the sealed pairing
 - [ ] Draw animation and progress strip
 - [ ] Public pair rules and private vetoes in the UI and solver
+- [ ] In-app notices and the "Tell the group" WhatsApp button
 
-### Phase 3: differentiators (P1)
+### Phase 3: differentiators, P1 (Sat 19 December, code freeze at 9 pm)
 
 - [ ] Ripple Heal workflow, bought lock and privacy meter, with invariant tests: everyone still has exactly one giver and one recipient, and only the chosen people changed
 - [ ] Draw receipt: commitments, Merkle root, browser verification
-- [ ] Why-not explainer
 - [ ] Reveal night ring with live ticks
+- [ ] Why-not explainer: simple message first, full version only if there's time
 
-### Phase 4: extras (P2)
+### Phase 4: extras, P2 (cut for now, after the deadline if at all)
 
 - [ ] Clue drip and guess your Santa
 - [ ] Ship-by reminders
@@ -204,7 +204,7 @@ Copy is warm and short. Write "nobody in this circle can read it", not "even we 
 | Risk | Fallback |
 | --- | --- |
 | Email one-time codes need extra setup or hit sending limits | Email and password with a confirmation code |
-| SES only sends to verified addresses until it leaves the sandbox | Use in-app notices and WhatsApp share links instead of email |
-| Step Functions through an Amplify custom resource takes too long | Run the draw in one Lambda and keep Step Functions for Ripple Heal |
+| Step Functions through an Amplify custom resource takes more than two hours | Run the draw and the heal each in one Lambda with a conditional write so a double tap can't run twice |
+| 19 December runs late | Cut in this order: reveal ring animation becomes a plain list, then receipt chaining after a heal, then the why-not message becomes a generic error. Never cut P0 or Ripple Heal |
 | Heal hides little in small groups | The meter says so and offers a full redraw |
 | Privacy claim overreach | Use the narrow claim from the privacy model |

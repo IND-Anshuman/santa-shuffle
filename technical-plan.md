@@ -189,7 +189,7 @@ Key policy for the pairing key (sketch):
 
 The root statement has to stay or we lock ourselves out of the key. That's also the "AWS account owner can still change it" limit plan.md already admits to.
 
-plan.md says three roles can decrypt. In practice it's open, heal and reveal (reveal only runs after the reveal date and refuses otherwise). Update the privacy table in plan.md when we get here.
+Three roles can decrypt pairings: open, heal and reveal (reveal only runs after the reveal date and refuses otherwise). plan.md already says this.
 
 Logging: one shared `log()` helper that only accepts circleId, userId of the caller, step name and counts. No recipient ids, no wishlist text. Code review rule: any `console.log` in a function folder is a blocker.
 
