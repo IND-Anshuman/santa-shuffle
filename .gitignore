@@ -13,3 +13,6 @@ coverage/
 .vscode/
 .idea/
 *.tsbuildinfo
+
+# stray compiled output from a bare `tsc` run over amplify/ (sources are all .ts)
+amplify/**/*.js
