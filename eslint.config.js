@@ -10,13 +10,28 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
-    // shared/ must stay pure: randomness is passed in, never Math.random
+    // shared/ must stay pure: randomness is passed in, never Math.random; and no AWS
+    // SDK / React / node-only imports (the receipt code has to run in the browser too).
     files: ['shared/**/*.ts'],
     rules: {
       'no-restricted-properties': [
         'error',
         { object: 'Math', property: 'random', message: 'Pass a secure rng in instead.' },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: ['@aws-sdk/*', 'aws-amplify*', 'react*', 'node:*', 'fs', 'crypto'],
+        },
+      ],
+    },
+  },
+  {
+    // Backend function code: a stray console.log is a privacy risk — use the log() helper,
+    // which strips recipient ids (technical-plan.md §8).
+    files: ['amplify/functions/**/*.ts'],
+    rules: {
+      'no-console': 'error',
     },
   },
 );
