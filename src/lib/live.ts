@@ -97,6 +97,7 @@ export function applyLobby(l: Lobby) {
       city: m.city,
       joinedAt: old?.joinedAt ?? '',
       boughtAt: bought ? (old?.boughtAt ?? new Date().toISOString()) : undefined,
+      shippedAt: bought && m.id === s.meId ? (old?.shippedAt ?? readShipped(id)) : undefined,
     };
   });
   const rules: PairRule[] = l.rules.map(({ a, b }) => {
@@ -369,7 +370,49 @@ export async function markBought(id: string, bought: boolean) {
     circles: s.circles.map((c) =>
       c.id !== id
         ? c
-        : { ...c, members: c.members.map((m) => (m.id === mine ? { ...m, boughtAt: bought ? new Date().toISOString() : undefined } : m)) },
+        : {
+            ...c,
+            members: c.members.map((m) =>
+              m.id === mine
+                ? { ...m, boughtAt: bought ? new Date().toISOString() : undefined, shippedAt: bought ? m.shippedAt : undefined }
+                : m,
+            ),
+          },
+    ),
+  }));
+  if (!bought) writeShipped(id, undefined);
+}
+
+// The server has no "shipped" field yet, so this lives on this device only.
+const SHIPPED_KEY = 'sealed-santa-shipped';
+function shippedMap(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(SHIPPED_KEY) ?? '{}') as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+function readShipped(circleId: string): string | undefined {
+  return shippedMap()[`${circleId}:${me()}`];
+}
+function writeShipped(circleId: string, at: string | undefined) {
+  const map = shippedMap();
+  if (at) map[`${circleId}:${me()}`] = at;
+  else delete map[`${circleId}:${me()}`];
+  try {
+    localStorage.setItem(SHIPPED_KEY, JSON.stringify(map));
+  } catch {
+    /* private mode: it just won't survive a reload */
+  }
+}
+
+export async function markShipped(id: string, shipped: boolean) {
+  const mine = me();
+  const at = shipped ? new Date().toISOString() : undefined;
+  writeShipped(id, at);
+  set((s) => ({
+    circles: s.circles.map((c) =>
+      c.id !== id ? c : { ...c, members: c.members.map((m) => (m.id === mine && m.boughtAt ? { ...m, shippedAt: at } : m)) },
     ),
   }));
 }

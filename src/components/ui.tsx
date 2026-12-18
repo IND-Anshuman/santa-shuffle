@@ -103,15 +103,17 @@ export function Switch({
   onChange,
   label,
   hint,
+  disabled,
 }: {
   id: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (v: boolean) => void;
   label: ReactNode;
   hint?: ReactNode;
 }) {
   return (
-    <label className="switch" htmlFor={id}>
+    <label className="switch" htmlFor={id} aria-disabled={disabled || undefined} style={disabled ? { opacity: 0.55 } : undefined}>
       <span className="switch__text">
         <span className="switch__label">{label}</span>
         {hint && <span className="switch__hint">{hint}</span>}
@@ -122,6 +124,7 @@ export function Switch({
         role="switch"
         className="switch__input"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="switch__track" aria-hidden>

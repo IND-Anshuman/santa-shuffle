@@ -266,3 +266,48 @@ Rules live in `src/styles/responsive.css`, loaded last.
 - **Tablet (700px+):** a 560px reading column, edge-to-edge top bar, fairy lights and sky; the sky switches to a 1200-wide scene (more stars and trees, moon and cottage to the right, slower sleigh). Sign-in's card floats over the snow line. The envelope caps at 420px.
 - **Desktop (1000px+):** "wide" pages (home, circle, reveal) open to 1120px. Home shows postcards in a grid. The lobby puts the wreath and gifts on the left and actions and members on the right; the drawn screen puts the envelope left and actions right; reveal puts the ring and "your Santa" left and the checks and pairings right. The left column is sticky. Forms (wishlist, rules, new circle, leave, repair) stay in the 560px column.
 - The primary action bar stays at the bottom, capped at 480px wide. Every navigation starts at the top of the page.
+
+## Playful Santa
+
+- **Grabbable sleigh.** The sleigh in every night sky can be held and carried; on release it keeps flying the way you were moving it, then settles back to its cruising speed. It leans and faces its heading. Without a mouse or with reduced motion it stays put but can still be moved.
+- **Big Santa behind the letter.** When an envelope opens, a large Santa rises from behind it, grips the top corners of the letter and reads it. His body sits behind the envelope drawing and his mittens in front, so the geometry is tied to the envelope's 320 x 380 drawing (`.peek` in christmas.css).
+- **Dancing Santa.** A full-body Santa dances and tosses gifts while names are being drawn, and two of him dance (faster) once reveal night verifies.
+- **Cursor effects.** Mouse only: a dot and ring, a snowflake trail, and a spotlight and slight tilt on cards.
+
+## Santa illustration and wide screens
+
+- **One Santa style.** `src/components/santas.tsx` draws every Santa (sleigh, hat on the stamp, big Santa behind the letter, dancing Santa) from curved paths with gradient shading, a thin darker outline, scalloped fur and a flowing beard. Gradients live in one hidden `<SantaDefs />` mounted in `App`. New Santa art goes in this file, not as stacked circles and boxes.
+- **Cursor in the top layer.** Sheets are native dialogs, which sit above any z-index, so the cursor layer is a popover that is re-shown whenever a dialog opens.
+- **Fluid width.** Wide pages use `min(94vw, 1480px)`, the reading column `clamp(560px, 42vw, 760px)`, and from 1440px the root font size grows with the window. Skies, rings and the envelope scale with the width too.
+- **Backdrop.** `Backdrop` is a full-width winter scene (sky, hills, far trees) fixed behind every page from 700px. The near pines and village are masked to appear only in the free margins beside the page's column (`.backdrop__sides`), so they never sit behind text.
+
+## Playable snow
+
+- Snow falls from the top of the window and settles on cards, tiles, postcards and buttons (`SnowPlay`, drawn on one canvas above the page). It only catches the pointer when a press lands on a snowball or on settled snow, so buttons, links and scrolling work as usual everywhere else.
+- Press settled snow and drag to scoop a ball; rolling it through more snow makes it bigger. Let go gently and it stays. Let go over a corner, or from above about 120px, and it falls to the bottom of the window and breaks.
+- **Balance is one rule, used by both the physics and the hint.** Snow is sticky, modelled as friction `MU = 0.5`. A ball stays if `tan(theta) <= MU`, where theta is the angle between straight up and the line from the contact to the ball's centre. On a ball that is about 27 degrees from the top; on a ledge, how far past the corner the centre sits. While you hold a ball near another ball or a ledge, a ring says Steady, Wobbly or Will slip. A stable stack of smaller-on-bigger balls becomes a snowman. The rule and its tests are in `lib/snow.ts` and `tests/snow.test.ts`.
+- Honours reduced motion (no snow at all).
+
+- **Ground and snowfall.** The bottom 14px of the window is a snowy ground that collects snow across its full width and is the floor for snowballs. Snow lands slowly (a faint dusting at first, capped per surface) and is drawn lumpy, with a bright crest, a shaded base and powdery specks.
+
+## Consistency rules
+
+- **Content sits on opaque sheets.** Cards, tiles, lists (`.members`) and the new-circle tile all have a solid paper background, so the backdrop never shows through text. Plain headings sit on the empty middle of the backdrop, which has no trees (the far trees are masked to the margins like the near ones).
+- **One drawing style for everything.** Pines, the cottage (with its chimney smoke and flickering window), reindeer, sleigh and Santa all use the same shaded, outlined style. The night sky in the hero uses the backdrop's own pines and cottage, not separate simpler ones. Shared gradients are in `SantaDefs`.
+- **Sky meets backdrop.** The hero's snow melts into the backdrop (`sky-melt`) instead of ending in a cream strip.
+- **Snow rests only on exposed tops**, never on tiles or buttons inside a card, and never below something that already has an object above it (the ground included).
+
+## Layering and sheets (don't break these again)
+
+- Layers, low to high: backdrop (0), page content (1), sticky header (20), action bar (15), snow canvas (30), then the browser's top layer (dialogs, and the cursor layer re-shown above them). The header must stay above content, or scrolling cuts it away.
+- Anything inside the envelope stage that must receive a press (the seal's hold button) needs a z-index above the drawing, which is raised so Santa can sit behind it.
+- Sheets: bottom sheets on phones (notifications taller), a centred dialog from 700px, and notifications as a full-height drawer from the right.
+- Snow lands only where nothing is above, checked per point along each surface, **including the ground**: a stack of cards gives snow to the top one only, and the ground gets none under a card or under the bottom button. It collects only in the open (the sides and gaps).
+- Type scales with the window from 1100px (`html` font-size), and Home cards share the heading's left edge.
+
+## Surfaces must stay still under snowballs
+
+- Snowballs and snow sit on a card's **layout** position (`offsetTop` and friends), not where it is drawn this instant, so a hover lift, a press-down or any future transform on a card can't nudge a snowman off it. There is no cursor tilt on cards for the same reason.
+- A card that scrolls up under the header, or off screen, stays solid for snowballs; it just stops collecting snow while hidden. (Dropping it used to make snowmen fall and break when you scrolled.)
+
+- Snow lands only where nothing is above, checked per point along each surface, including the ground.

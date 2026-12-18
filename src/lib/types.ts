@@ -17,6 +17,8 @@ export interface Member {
   joinedAt: string;
   leftAt?: string;
   boughtAt?: string;
+  /** Posted or handed to a courier. Only ever set after buying. */
+  shippedAt?: string;
 }
 
 export interface WishItem {

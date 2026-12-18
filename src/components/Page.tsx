@@ -6,6 +6,7 @@ import { LIVE, useStore } from '../lib/store';
 import { Holly } from './postal';
 import { FairyLights } from './christmas';
 import { NoticesSheet } from './NoticesSheet';
+import { Backdrop } from './Scenery';
 import { DemoSheet } from './DemoSheet';
 
 export function Page({
@@ -31,6 +32,7 @@ export function Page({
 
   return (
     <div className={`page${action ? ' page--with-action' : ''}${wide ? ' page--wide' : ''}`}>
+      <Backdrop />
       <header className="topbar">
         <div className="topbar__row">
           {back ? (

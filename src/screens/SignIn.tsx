@@ -7,6 +7,7 @@ import { explain, finishSignIn, startSignIn, type SignInStep } from '../lib/api'
 import { boot } from '../lib/live';
 import { WaxSeal } from '../components/postal';
 import { SkyScene } from '../components/christmas';
+import { Backdrop } from '../components/Scenery';
 import { Button, Field, TextInput } from '../components/ui';
 import { OtpInput } from '../components/bits';
 
@@ -65,6 +66,7 @@ export default function SignIn() {
 
   return (
     <div className="signin">
+      <Backdrop />
       <SkyScene height={380} className="signin__sky">
         <WaxSeal size={84} />
         <h1>Sealed Santa</h1>

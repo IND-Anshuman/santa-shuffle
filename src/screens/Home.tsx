@@ -6,7 +6,7 @@ import { Page } from "../components/Page";
 import { ButtonLink } from "../components/ui";
 import { StatusChip } from "../components/bits";
 import { Postmark, Stamp, WaxSeal } from "../components/postal";
-import { ChristmasCountdown, SkyScene } from "../components/christmas";
+import { ChristmasCountdown, SantaHat, SkyScene } from "../components/christmas";
 import { JourneyBar, journeyFor } from "../components/Journey";
 
 function greeting() {
@@ -116,6 +116,13 @@ export default function Home() {
               </li>
             );
           })}
+          <li className="circle-new">
+            <Link to="/new" className="paper postcard postcard--new">
+              <SantaHat size={72} />
+              <h2>Start a new circle</h2>
+              <p>Set a budget and a reveal night, then share one link.</p>
+            </Link>
+          </li>
         </ul>
       )}
       {LIVE && (

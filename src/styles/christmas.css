@@ -101,26 +101,8 @@
   animation: twinkle 2.4s ease-in-out infinite alternate;
 }
 
-.sky__sleigh {
-  animation: sky-fly calc(15s + (var(--sky-w, 390) - 390) * 0.015s) linear infinite;
-  animation-delay: 0.6s;
-  transform: translate(-200px, 120px);
-}
-
 .sky__sleigh-bob {
   animation: bob 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes sky-fly {
-  0% {
-    transform: translate(-160px, 150px);
-  }
-  70% {
-    transform: translate(calc(var(--sky-w, 390) * 1px + 70px), 40px);
-  }
-  100% {
-    transform: translate(calc(var(--sky-w, 390) * 1px + 70px), 40px);
-  }
 }
 
 @keyframes bob {
@@ -475,10 +457,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky__sleigh {
-    animation: none;
-    transform: translate(150px, 70px);
-  }
   .flyby,
   .smoke,
   .snow {
@@ -819,4 +797,333 @@
 
 .shipby--done .shipby__text {
   color: var(--pine);
+}
+
+/* ---------- cursor effects (mouse only; see CursorFx) ---------- */
+.has-cursor-fx,
+.has-cursor-fx a,
+.has-cursor-fx button,
+.has-cursor-fx label {
+  cursor: none;
+}
+.has-cursor-fx input,
+.has-cursor-fx textarea {
+  cursor: text;
+}
+.cfx-layer {
+  /* a popover: reset the browser's default box so it is just a full-screen holder */
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 9999;
+}
+.cfx-layer:not(:popover-open) {
+  display: block;
+}
+.cfx-dot,
+.cfx-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+}
+.cfx-dot::before,
+.cfx-ring::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.cfx-dot::before {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #c8372d;
+  box-shadow: 0 0 0 2px #fff;
+}
+.cfx-ring::before {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(15, 27, 56, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.cfx-ring.is-over::before {
+  transform: scale(1.7);
+  background: rgba(200, 55, 45, 0.14);
+  border-color: #c8372d;
+}
+.cfx-ring.is-down::before {
+  transform: scale(0.7);
+}
+.cfx-flake {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px rgba(15, 27, 56, 0.6);
+  transform: translate(-50%, -50%);
+  animation: cfx-fall 0.9s ease-out forwards;
+}
+@keyframes cfx-fall {
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + 34px)) rotate(120deg) scale(0.4);
+  }
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cfx-dot, .cfx-ring, .cfx-flake { display: none; }
+}
+
+/* ---------- a sleigh you can grab ---------- */
+.sky__hit {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.sky__hit:active,
+.sky__sleigh.is-held .sky__hit {
+  cursor: grabbing;
+}
+.sky__sleigh.is-held .sky__sleigh-bob {
+  animation-duration: 0.45s;
+}
+.sky__sleigh.is-held {
+  filter: drop-shadow(0 10px 8px rgba(5, 10, 28, 0.55));
+}
+
+/* The sky art sits behind the words; only buttons and links catch the pointer,
+   so the sleigh can be grabbed through the empty parts of the heading area. */
+.sky__content,
+.sky__content * {
+  pointer-events: none;
+}
+.sky__content a,
+.sky__content button,
+.sky__content input {
+  pointer-events: auto;
+}
+
+/* ---------- big Santa behind the opened letter ---------- */
+.envelope--open .envelope__stage {
+  margin-top: 28%;
+}
+.envelope__svg {
+  position: relative;
+  z-index: 1;
+}
+.envelope__letter {
+  z-index: 2;
+}
+/* The invisible hold button for the seal has to sit above the drawing, or the press lands on it. */
+.envelope__hit {
+  z-index: 4;
+}
+.peek {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.peek--back {
+  z-index: 0;
+}
+.peek--front {
+  z-index: 3;
+}
+.peek svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.peek__head {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  animation: peek-bob 3.6s ease-in-out infinite alternate;
+}
+@keyframes peek-bob {
+  from {
+    transform: rotate(-2.5deg) translateY(0);
+  }
+  to {
+    transform: rotate(2.5deg) translateY(2px);
+  }
+}
+/* Eyes read the letter line by line, then start again. */
+.face__pupil {
+  animation: read 6.4s ease-in-out infinite;
+}
+@keyframes read {
+  0%, 4% { transform: translate(-2.4px, 1.6px); }
+  26% { transform: translate(2.4px, 1.6px); }
+  32% { transform: translate(-2.4px, 2.8px); }
+  54% { transform: translate(2.4px, 2.8px); }
+  60% { transform: translate(-2.4px, 3.4px); }
+  82% { transform: translate(2.2px, 3.4px); }
+  90%, 100% { transform: translate(0, 2px); }
+}
+.face__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.8s infinite;
+}
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+/* ---------- dancing Santa ---------- */
+.dancers {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+  pointer-events: none;
+}
+.dancers--pair {
+  margin: 4px 0 8px;
+}
+.dancer {
+  --beat: 0.62s;
+  flex: none;
+}
+.dancer--fast {
+  --beat: 0.46s;
+}
+.dancer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dancer__body,
+.dancer__head,
+.dancer__arm,
+.dancer__leg,
+.dancer__gift,
+.dancer__shadow {
+  transform-box: view-box;
+}
+.dancer__body {
+  transform-origin: 100px 244px;
+  animation: dance-body var(--beat) ease-in-out infinite alternate;
+  animation-delay: var(--dance-delay, 0ms);
+}
+@keyframes dance-body {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-9px) rotate(4deg); }
+}
+.dancer__head {
+  transform-origin: 50% 75%;
+  transform-box: fill-box;
+  animation: dance-head calc(var(--beat) * 2) ease-in-out infinite alternate;
+  animation-delay: var(--dance-delay, 0ms);
+}
+@keyframes dance-head {
+  from { transform: rotate(8deg); }
+  to { transform: rotate(-8deg); }
+}
+.dancer__arm {
+  animation: dance-arm calc(var(--beat) * 1.4) ease-in-out infinite alternate;
+  animation-delay: var(--dance-delay, 0ms);
+}
+.dancer__arm--l {
+  transform-origin: 66px 106px;
+}
+.dancer__arm--r {
+  transform-origin: 134px 106px;
+  animation-name: dance-arm-r;
+}
+@keyframes dance-arm {
+  from { transform: rotate(160deg); }
+  to { transform: rotate(35deg); }
+}
+@keyframes dance-arm-r {
+  from { transform: rotate(-35deg); }
+  to { transform: rotate(-160deg); }
+}
+.dancer__leg {
+  animation: dance-leg calc(var(--beat) * 2) ease-in-out infinite alternate;
+  animation-delay: var(--dance-delay, 0ms);
+}
+.dancer__leg--l {
+  transform-origin: 84px 194px;
+}
+.dancer__leg--r {
+  transform-origin: 116px 194px;
+  animation-direction: alternate-reverse;
+}
+@keyframes dance-leg {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+.dancer__gift {
+  animation: toss calc(var(--beat) * 3) ease-in-out infinite;
+}
+.dancer__gift--b {
+  animation-delay: calc(var(--beat) * -1.5);
+}
+@keyframes toss {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-22px) rotate(10deg); }
+}
+.dancer__shadow {
+  transform-origin: 100px 248px;
+  animation: dance-shadow var(--beat) ease-in-out infinite alternate;
+}
+@keyframes dance-shadow {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek__head,
+  .face__pupil,
+  .face__eye,
+  .dancer__body,
+  .dancer__head,
+  .dancer__arm,
+  .dancer__leg,
+  .dancer__gift,
+  .dancer__shadow {
+    animation: none;
+  }
+  .face__pupil {
+    transform: translate(0, 2.6px);
+  }
+  .dancer__arm--l {
+    transform: rotate(50deg);
+  }
+  .dancer__arm--r {
+    transform: rotate(-50deg);
+  }
+}
+
+/* ---------- playable snow (see SnowPlay) ---------- */
+.snowplay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.peek__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark 2.4s ease-in-out infinite;
+}
+@keyframes spark {
+  0%, 100% { opacity: 0.2; scale: 0.6; }
+  50% { opacity: 1; scale: 1.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek__spark { animation: none; opacity: 0.7; }
 }

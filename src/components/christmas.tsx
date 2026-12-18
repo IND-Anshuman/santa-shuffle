@@ -2,10 +2,14 @@ import { motion, useReducedMotion } from "motion/react";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+
+import { HatArt, SleighSanta } from "./santas";
+import { Cottage, Pine } from "./Scenery";
 
 /* ------------------------------------------------------------------ */
 /* Reindeer, sleigh and Santa. Drawn facing right, flying.             */
@@ -28,94 +32,88 @@ function Reindeer({
     { x: 9, cls: "leg leg--front" },
     { x: 13, cls: "leg leg--front leg--far" },
   ];
+  const OUT = "#4d2d19";
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className="deer" style={{ animationDelay: `${delay}ms` }}>
+        {/* legs: the far pair is darker, each ends in a hoof */}
         {legs.map((l) => (
           <g key={l.x} transform={`translate(${l.x} 4)`}>
             <path
               className={l.cls}
               style={{ animationDelay: `${delay}ms` }}
-              d="M0 0 L2 7 L0 13"
+              d="M0 0 C1 3 2 5 1.6 7.5 L0 13"
               fill="none"
-              stroke={l.cls.includes("far") ? "#5a3822" : "#6e4529"}
-              strokeWidth={2.6}
+              stroke={l.cls.includes("far") ? "#6a4128" : "#8a5733"}
+              strokeWidth={2.8}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </g>
         ))}
-        <ellipse cx={-17} cy={-4} rx={3} ry={2.4} fill="#f3e6d6" />
-        <ellipse cx={0} cy={0} rx={16} ry={8} fill="#8b5a36" />
-        <ellipse
-          cx={1}
-          cy={3.5}
-          rx={11}
-          ry={3.2}
-          fill="#b98458"
+        {/* tail */}
+        <path d="M-15 -3 C-20 -6 -21 0 -17 2 C-16 0 -15 -1 -15 -3 Z" fill="url(#sa-deer-light)" stroke={OUT} strokeWidth={0.5} />
+        {/* body */}
+        <path
+          d="M-15.5 -1 C-16 -9 -6 -11.5 3 -10.5 C12 -10 16.5 -5.5 16.5 0 C16.5 7 8 9.5 0 9.5 C-9 9.5 -15 6.5 -15.5 -1 Z"
+          fill="url(#sa-deer)"
+          stroke={OUT}
+          strokeWidth={0.7}
+          strokeLinejoin="round"
+        />
+        <path d="M-9 5.5 C-3 8 6 8 12 4.5 C8 9 -4 9.5 -9 5.5 Z" fill="url(#sa-deer-light)" opacity={0.75} />
+        <path d="M-10 -7 C-4 -9.5 4 -9.5 10 -7" fill="none" stroke="#d29a62" strokeWidth={1.1} strokeLinecap="round" opacity={0.7} />
+        {/* neck and head */}
+        <path
+          d="M8 -6 C12.5 -9.5 14.5 -13 15.5 -17.5 L22.5 -15.5 C21.5 -10 17.5 -4 13 0 Z"
+          fill="url(#sa-deer)"
+          stroke={OUT}
+          strokeWidth={0.6}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M15 -17.5 C15 -22 22 -23.5 26.5 -19.5 C29.5 -17 29.5 -12.5 26.5 -11.2 C22 -9.8 15.5 -12.5 15 -17.5 Z"
+          fill="url(#sa-deer)"
+          stroke={OUT}
+          strokeWidth={0.6}
+          strokeLinejoin="round"
+        />
+        <path d="M22 -12.5 C25 -13.5 28.5 -14.5 29.2 -13 C29.5 -11.5 25.5 -10 22.5 -10.6 Z" fill="url(#sa-deer-light)" />
+        {/* ear */}
+        <path d="M17 -20 C13 -23 11.5 -26 14.5 -26 C17 -25 18.5 -22.5 18.5 -20.5 Z" fill="url(#sa-deer)" stroke={OUT} strokeWidth={0.5} strokeLinejoin="round" />
+        {/* antlers, branching */}
+        <path
+          d="M18 -22 C17 -26 15 -29 12.5 -31 M16.2 -26.5 C13.5 -26.6 11.5 -26 10 -24.5 M17.5 -22 C19 -27 19.5 -30 18.5 -33 M18.7 -28 C21 -29.5 22.5 -29.5 24 -28.5 M21 -22 C23 -26 24.5 -28 27 -29.5"
+          fill="none"
+          stroke="#e3bf86"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18 -22 C17 -26 15 -29 12.5 -31 M17.5 -22 C19 -27 19.5 -30 18.5 -33"
+          fill="none"
+          stroke="#a8864d"
+          strokeWidth={0.5}
+          strokeLinecap="round"
           opacity={0.7}
         />
-        <path
-          d="M9 -3 Q 14 -9 16 -13"
-          stroke="#8b5a36"
-          strokeWidth={7}
-          strokeLinecap="round"
-          fill="none"
-        />
-        <ellipse cx={19} cy={-14} rx={6.5} ry={4.4} fill="#8b5a36" />
-        <ellipse cx={24} cy={-12.6} rx={3.4} ry={2.6} fill="#a06a42" />
-        <ellipse
-          cx={15.5}
-          cy={-18}
-          rx={2.6}
-          ry={1.3}
-          transform="rotate(-30 15.5 -18)"
-          fill="#6e4529"
-        />
-        <path
-          d="M17 -17 L14 -25 M15.2 -21.5 L11 -22.5 M14 -25 L12 -28 M14 -25 L17 -28 M20 -17.5 L21 -25 M21 -25 L19 -28 M21 -25 L24 -27"
-          stroke="#d8b27a"
-          strokeWidth={1.7}
-          strokeLinecap="round"
-          fill="none"
-        />
-        <circle cx={19.6} cy={-15.4} r={1} fill="#1b1f35" />
+        {/* eye and nose */}
+        <circle cx={21.2} cy={-17} r={1.15} fill="#1b1f35" />
+        <circle cx={21.6} cy={-17.4} r={0.4} fill="#fff" />
         {lead ? (
           <>
-            <circle
-              className="rudolph-glow"
-              cx={27}
-              cy={-13}
-              r={5}
-              fill="#ff4d5e"
-              opacity={0.35}
-            />
-            <circle cx={27} cy={-13} r={2.3} fill="#e0263b" />
+            <circle className="rudolph-glow" cx={29} cy={-13.4} r={5.4} fill="#ff4d5e" opacity={0.4} />
+            <circle cx={29} cy={-13.4} r={2.5} fill="#e0263b" stroke="#a31428" strokeWidth={0.4} />
+            <circle cx={28.3} cy={-14.1} r={0.8} fill="#ff9aa6" />
           </>
         ) : (
-          <circle cx={27} cy={-13} r={1.5} fill="#3b2418" />
+          <circle cx={29} cy={-13.4} r={1.5} fill="#2e1a10" />
         )}
         {/* harness and bells */}
-        <path
-          d="M-4 -7.5 Q -2 0 -4 7.5"
-          stroke="#b3263e"
-          strokeWidth={3}
-          fill="none"
-        />
-        <circle
-          cx={-3.4}
-          cy={7.6}
-          r={1.8}
-          fill="#f2c14e"
-          stroke="#b07f19"
-          strokeWidth={0.6}
-        />
-        <path
-          d="M8 -6 Q 12 -2 14 -8"
-          stroke="#b3263e"
-          strokeWidth={2}
-          fill="none"
-        />
+        <path d="M-4 -9 C-2 -3 -2 3 -4 8.5" stroke="#b3263e" strokeWidth={3.1} fill="none" strokeLinecap="round" />
+        <path d="M8.5 -6.5 C12 -3 14 -4 14.5 -8.5" stroke="#b3263e" strokeWidth={2} fill="none" strokeLinecap="round" />
+        <circle cx={-3.6} cy={8.8} r={1.9} fill="url(#sa-gold)" stroke="#a8740f" strokeWidth={0.5} />
       </g>
     </g>
   );
@@ -167,27 +165,7 @@ function SleighAndSanta() {
         transform="rotate(8 16 -22)"
       />
 
-      {/* Santa */}
-      <ellipse cx={36} cy={-6} rx={10} ry={11} fill="#d23a3a" />
-      <rect x={26.5} y={-4} width={19} height={3} fill="#1b1f35" />
-      <rect x={34} y={-4.6} width={4} height={4.2} rx={0.6} fill="#f2c14e" />
-      <circle cx={40} cy={-21} r={6.2} fill="#f4c9a5" />
-      <path
-        d="M33.5 -20 Q 34 -11 40 -9 Q 46.5 -11 46.5 -19 Q 43 -15 40 -16 Q 37 -15 33.5 -20 Z"
-        fill="#ffffff"
-      />
-      <circle cx={42.2} cy={-22.2} r={0.9} fill="#1b1f35" />
-      <circle cx={44.4} cy={-20} r={1.4} fill="#e98f86" />
-      <path d="M33 -24 L46 -24 Q 42 -36 30 -35 Z" fill="#d23a3a" />
-      <rect x={32} y={-26} width={15} height={3.6} rx={1.8} fill="#ffffff" />
-      <circle cx={29.5} cy={-35} r={2.8} fill="#ffffff" />
-      <path
-        d="M42 -8 L53 -4"
-        stroke="#d23a3a"
-        strokeWidth={4.5}
-        strokeLinecap="round"
-      />
-      <circle cx={54} cy={-3.6} r={2.6} fill="#1b1f35" />
+      <SleighSanta />
 
       {/* sleigh */}
       <path
@@ -200,7 +178,10 @@ function SleighAndSanta() {
       <path d="M10 20 V 29 M50 20 V 29" stroke="#e2b04a" strokeWidth={2} />
       <path
         d="M-2 0 H 52 Q 62 0 64 -8 L 67 -8 Q 68 20 52 21 H 6 Q -4 21 -4 10 Z"
-        fill="#c0273f"
+        fill="url(#sa-red)"
+        stroke="#7d1d1a"
+        strokeWidth={1}
+        strokeLinejoin="round"
       />
       <path
         d="M-2 0 H 52 Q 62 0 64 -8"
@@ -271,6 +252,221 @@ export function SleighFlyby({ className = "" }: { className?: string }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* A sleigh you can grab                                               */
+/* ------------------------------------------------------------------ */
+
+const CRUISE = 55; // sky units per second
+const FASTEST = 320;
+
+/**
+ * Santa crosses the sky on his own. Press and hold him to carry him anywhere;
+ * let go and he flies on in the direction you were moving him, then settles
+ * back to his usual speed. Position lives in the DOM, not React state, so the
+ * flight never re-renders anything.
+ */
+function FlyingSleigh() {
+  const root = useRef<SVGGElement>(null);
+  const hit = useRef<SVGRectElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    const target = hit.current;
+    const svg = el?.ownerSVGElement;
+    if (!el || !target || !svg) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const s = {
+      x: 0, y: 0, vx: CRUISE, vy: -10,
+      face: 1, angle: 0,
+      held: false, pid: -1,
+      gx: 0, gy: 0, // where the grab point is, relative to the sleigh
+      tx: 0, ty: 0, // where the pointer wants the sleigh
+      dirx: 1, diry: 0, // last direction of travel while held
+      trail: [] as { x: number; y: number; t: number }[],
+    };
+
+    /** The part of the scene you can actually see, in scene units. */
+    const view = () => {
+      const m = svg.getScreenCTM();
+      const r = svg.getBoundingClientRect();
+      if (!m) return { l: 0, t: 0, r: r.width, b: r.height };
+      const inv = m.inverse();
+      const a = new DOMPoint(r.left, r.top).matrixTransform(inv);
+      const b = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
+      return { l: a.x, t: a.y, r: b.x, b: b.y };
+    };
+    const toScene = (cx: number, cy: number) => {
+      const m = svg.getScreenCTM();
+      const p = new DOMPoint(cx, cy);
+      return m ? p.matrixTransform(m.inverse()) : p;
+    };
+
+    /** Start a fresh pass: in from the left, climbing toward the upper right. */
+    const spawn = (visible = false) => {
+      const v = view();
+      const w = v.r - v.l;
+      const h = v.b - v.t;
+      s.x = visible ? v.l + w * 0.18 : v.l - 100;
+      s.y = v.t + h * (visible ? 0.4 : 0.46);
+      const dx = v.r + 100 - s.x;
+      const dy = v.t + h * 0.14 - s.y;
+      const d = Math.hypot(dx, dy) || 1;
+      s.vx = (dx / d) * CRUISE;
+      s.vy = (dy / d) * CRUISE;
+      s.dirx = dx / d;
+      s.diry = dy / d;
+    };
+
+    const paint = () => {
+      const deg = (s.angle * 180) / Math.PI;
+      el.setAttribute(
+        "transform",
+        `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${(s.face > 0 ? deg : -deg).toFixed(1)}) scale(${s.face} 1)`,
+      );
+    };
+
+    spawn(true);
+    if (calm) {
+      const v = view();
+      s.x = v.l + (v.r - v.l) * 0.62;
+      s.y = v.t + (v.b - v.t) * 0.3;
+    }
+    paint();
+
+    const down = (e: PointerEvent) => {
+      if (s.held) return;
+      e.preventDefault();
+      try {
+        target.setPointerCapture(e.pointerId);
+      } catch {
+        /* synthetic pointer */
+      }
+      const p = toScene(e.clientX, e.clientY);
+      s.held = true;
+      s.pid = e.pointerId;
+      s.gx = s.x - p.x;
+      s.gy = s.y - p.y;
+      s.tx = s.x;
+      s.ty = s.y;
+      s.trail = [{ x: s.x, y: s.y, t: e.timeStamp }];
+      el.classList.add("is-held");
+      // Listen on the window for the whole drag; pointer capture can be refused.
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    };
+
+    const move = (e: PointerEvent) => {
+      if (!s.held || e.pointerId !== s.pid) return;
+      const v = view();
+      const p = toScene(e.clientX, e.clientY);
+      const nx = Math.min(v.r - 10, Math.max(v.l + 10, p.x + s.gx));
+      const ny = Math.min(v.b - 10, Math.max(v.t + 10, p.y + s.gy));
+      const mx = nx - s.tx;
+      const my = ny - s.ty;
+      const len = Math.hypot(mx, my);
+      if (len > 0.6) {
+        s.dirx = s.dirx * 0.5 + (mx / len) * 0.5;
+        s.diry = s.diry * 0.5 + (my / len) * 0.5;
+        const dl = Math.hypot(s.dirx, s.diry) || 1;
+        s.dirx /= dl;
+        s.diry /= dl;
+      }
+      s.tx = nx;
+      s.ty = ny;
+      s.trail.push({ x: nx, y: ny, t: e.timeStamp });
+      while (s.trail.length > 2 && e.timeStamp - s.trail[0].t > 120) s.trail.shift();
+    };
+
+    const up = (e: PointerEvent) => {
+      if (!s.held || e.pointerId !== s.pid) return;
+      s.held = false;
+      el.classList.remove("is-held");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      const a = s.trail[0];
+      const b = s.trail[s.trail.length - 1];
+      const dt = Math.max(0.016, (b.t - a.t) / 1000);
+      let vx = (b.x - a.x) / dt;
+      let vy = (b.y - a.y) / dt;
+      const sp = Math.hypot(vx, vy);
+      if (sp < 40) {
+        // Held still, or moved slowly: keep going the way he was being carried.
+        vx = s.dirx * CRUISE;
+        vy = s.diry * CRUISE;
+      } else if (sp > FASTEST) {
+        vx = (vx / sp) * FASTEST;
+        vy = (vy / sp) * FASTEST;
+      }
+      if (calm) {
+        vx = 0;
+        vy = 0;
+      }
+      s.vx = vx;
+      s.vy = vy;
+    };
+
+    // A finger that starts on the sleigh must not scroll the page instead.
+    const stopScroll = (e: TouchEvent) => e.preventDefault();
+
+    target.addEventListener("pointerdown", down);
+    target.addEventListener("touchstart", stopScroll, { passive: false });
+
+    let last = performance.now();
+    let raf = 0;
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (s.held) {
+        const px = s.x;
+        s.x += (s.tx - s.x) * Math.min(1, dt * 22);
+        s.y += (s.ty - s.y) * Math.min(1, dt * 22);
+        // Lean and face the way you're carrying him.
+        s.vx += ((s.x - px) / dt - s.vx) * 0.2;
+      } else if (!calm) {
+        const sp = Math.hypot(s.vx, s.vy) || 1;
+        const next = sp + (CRUISE - sp) * Math.min(1, dt * 0.9);
+        s.vx *= next / sp;
+        s.vy *= next / sp;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const v = view();
+        if (s.x < v.l - 140 || s.x > v.r + 140 || s.y < v.t - 100 || s.y > v.b + 100) spawn();
+      }
+
+      if (Math.abs(s.vx) > 8) s.face = s.vx > 0 ? 1 : -1;
+      const want = Math.max(-0.55, Math.min(0.55, Math.atan2(s.held ? 0 : s.vy, Math.abs(s.vx) || 1)));
+      s.angle += (want - s.angle) * Math.min(1, dt * 8);
+      paint();
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      target.removeEventListener("pointerdown", down);
+      target.removeEventListener("touchstart", stopScroll);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, []);
+
+  return (
+    <g ref={root} className="sky__sleigh">
+      <g className="sky__sleigh-bob">
+        <g transform="translate(-40 0) scale(0.5)">
+          <Sleigh />
+        </g>
+      </g>
+      <rect ref={hit} className="sky__hit" x={-84} y={-34} width={168} height={68} rx={14} />
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Night sky scene                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -295,31 +491,9 @@ const STARS = [
   [318, 118, 0.8],
 ];
 
-function Tree({
-  x,
-  y,
-  s = 1,
-  tone = "#1f5b4a",
-}: {
-  x: number;
-  y: number;
-  s?: number;
-  tone?: string;
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <rect x={-1.5} y={-2} width={3} height={6} fill="#5a3520" />
-      <path
-        d="M0 -40 L12 -22 L6 -22 L16 -8 L8 -8 L18 4 L-18 4 L-8 -8 L-16 -8 L-6 -22 L-12 -22 Z"
-        fill={tone}
-      />
-      <path
-        d="M0 -40 L5 -32 L0 -30 L-5 -32 Z M-6 -22 L0 -18 L6 -22 Z"
-        fill="#ffffff"
-        opacity={0.85}
-      />
-    </g>
-  );
+/** A pine in the night sky scene: the same tree as the backdrop's. */
+function Tree({ x, y, s = 1, tone = "#1f5b4a" }: { x: number; y: number; s?: number; tone?: string }) {
+  return <Pine x={x} y={y + 4 * s} h={52 * s} w={40 * s} tone={tone === "#2f7a5f" ? 1 : 2} />;
 }
 
 function subscribeWide(cb: () => void) {
@@ -414,6 +588,10 @@ export function SkyScene({
             <stop offset="0%" stopColor="#fff6d8" stopOpacity={0.55} />
             <stop offset="100%" stopColor="#fff6d8" stopOpacity={0} />
           </radialGradient>
+          <linearGradient id="sky-melt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#eef3f9" stopOpacity="1" />
+            <stop offset="1" stopColor="#eef3f9" stopOpacity="0" />
+          </linearGradient>
           <radialGradient id="window-glow">
             <stop offset="0%" stopColor="#ffd27a" stopOpacity={0.8} />
             <stop offset="100%" stopColor="#ffd27a" stopOpacity={0} />
@@ -436,13 +614,7 @@ export function SkyScene({
           />
         ))}
 
-        <g className="sky__sleigh">
-          <g className="sky__sleigh-bob">
-            <g transform="scale(0.5)">
-              <Sleigh />
-            </g>
-          </g>
-        </g>
+        <FlyingSleigh />
 
         <path
           d={`M0 ${H - 62} Q ${W * 0.23} ${H - 96} ${W * 0.49} ${H - 70} T ${W} ${H - 80} V ${H} H 0 Z`}
@@ -458,46 +630,9 @@ export function SkyScene({
           />
         ))}
 
-        <g transform={`translate(${cottageX} ${H - 58})`}>
-          <circle cx={6} cy={-8} r={26} fill="url(#window-glow)" />
-          <rect x={18} y={-40} width={7} height={14} fill="#6b3a2e" />
-          <g className="smoke">
-            <circle cx={21.5} cy={-46} r={3.5} fill="#e9eef6" />
-            <circle cx={24} cy={-54} r={4.5} fill="#e9eef6" />
-            <circle cx={20} cy={-63} r={5.5} fill="#e9eef6" />
-          </g>
-          <rect x={-16} y={-22} width={40} height={24} fill="#8c4a35" />
-          <path d="M-22 -20 L4 -42 L30 -20 Z" fill="#ffffff" />
-          <path
-            d="M-22 -20 L4 -42 L30 -20"
-            stroke="#dfe8f3"
-            strokeWidth={2}
-            fill="none"
-          />
-          <rect
-            className="window"
-            x={-9}
-            y={-15}
-            width={10}
-            height={9}
-            fill="#ffd27a"
-          />
-          <path
-            d="M-4 -15 V -6 M-9 -10.5 H 1"
-            stroke="#8c4a35"
-            strokeWidth={1.2}
-          />
-          <rect x={8} y={-12} width={9} height={14} fill="#5a2e22" />
-          <circle cx={15} cy={-5} r={0.9} fill="#f2c14e" />
-          <circle
-            cx={12.5}
-            cy={-16}
-            r={3.4}
-            fill="none"
-            stroke="#2f7a5f"
-            strokeWidth={1.8}
-          />
-          <circle cx={12.5} cy={-12.8} r={1} fill="#c8304a" />
+        <g transform={`translate(${cottageX} ${H - 52}) scale(0.26)`}>
+          <circle cx={-33} cy={-47} r={90} fill="url(#window-glow)" />
+          <Cottage x={0} y={0} />
         </g>
 
         <path
@@ -515,7 +650,7 @@ export function SkyScene({
         ))}
         <path
           d={`M0 ${H - 14} Q ${W * 0.41} ${H - 34} ${W} ${H - 12} V ${H} H 0 Z`}
-          fill="var(--page)"
+          fill="url(#sky-melt)"
         />
       </svg>
       <div className="snow snow--sky" aria-hidden />
@@ -791,29 +926,10 @@ export function SantaHat({
       className={`santa-hat ${className}`}
       width={size}
       height={size}
-      viewBox="0 0 48 48"
+      viewBox="-58 -96 146 112"
       aria-hidden
     >
-      <path
-        d="M8 34 Q 14 8 34 8 Q 42 10 44 22 Q 38 16 32 18 Q 36 26 38 34 Z"
-        fill="#d23a3a"
-      />
-      <path
-        d="M8 34 Q 14 8 34 8"
-        stroke="#a82a2a"
-        strokeWidth={1}
-        fill="none"
-      />
-      <rect
-        x={4}
-        y={31}
-        width={38}
-        height={9}
-        rx={4.5}
-        fill="#ffffff"
-        stroke="#e3e3e3"
-      />
-      <circle cx={44} cy={23} r={4.6} fill="#ffffff" stroke="#e3e3e3" />
+      <HatArt />
     </svg>
   );
 }

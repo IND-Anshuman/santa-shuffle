@@ -7,12 +7,15 @@ export function Sheet({
   title,
   children,
   tone = 'paper',
+  drawer = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
   tone?: 'paper' | 'night';
+  /** On wide screens, slide in as a full-height panel from the right instead of a centred dialog. */
+  drawer?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -26,7 +29,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={`sheet sheet--${tone}${tone === 'paper' ? ' paper' : ''}`}
+      className={`sheet sheet--${tone}${tone === 'paper' ? ' paper' : ''}${drawer ? ' sheet--drawer' : ''}`}
       onClose={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

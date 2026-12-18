@@ -22,6 +22,7 @@ import { Card } from "../components/ui";
 import { Ring, type RingLink } from "../components/Ring";
 import { Stamp, WaxSeal } from "../components/postal";
 import { GiftBurst } from "../components/christmas";
+import { DancingSanta } from "../components/santas";
 import { useReducedMotion } from "motion/react";
 import { NotInCircle, useCircle } from "./useCircle";
 
@@ -182,6 +183,12 @@ export default function Reveal() {
             />
           </div>
 
+          {done && ok && (
+            <div className="dancers dancers--pair" aria-hidden>
+              <DancingSanta excited size={124} />
+              <DancingSanta excited flip size={124} delay={260} />
+            </div>
+          )}
           {done && myGiver && data?.result.linkOk[myGiver.giverId] && (
             <div className="paper card your-santa">
               <Stamp

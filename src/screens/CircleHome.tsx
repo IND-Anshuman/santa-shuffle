@@ -35,6 +35,7 @@ import { Ring } from "../components/Ring";
 import { Envelope } from "../components/Envelope";
 import { Stamp, WaxSeal } from "../components/postal";
 import { GiftPile, SleighFlyby } from "../components/christmas";
+import { DancingSanta } from "../components/santas";
 import { Journey, journeyFor } from "../components/Journey";
 import { Sheet } from "../components/Sheet";
 import { useAttempt } from "../lib/useAttempt";
@@ -282,6 +283,9 @@ function Drawing({ circle }: { circle: Circle }) {
             </div>
           }
         />
+      </div>
+      <div className="dancers" aria-hidden>
+        <DancingSanta size={104} />
       </div>
       <div className="drawing">
         <DrawSteps step={step} />

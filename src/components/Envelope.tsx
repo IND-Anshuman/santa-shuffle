@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { WaxSealGlyph } from './postal';
 import { GiftBurst } from './christmas';
+import { PeekingSanta } from './santas';
 
 const HOLD_MS = 800;
 type Phase = 'sealed' | 'cracking' | 'open';
@@ -23,6 +24,8 @@ export function Envelope({
 }) {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>(opened ? 'open' : 'sealed');
+  // Rise from behind only when we watched it open; on a revisit he is already there.
+  const wasSealed = useRef(!opened);
   const [progress, setProgress] = useState(0);
   const [burst, setBurst] = useState(false);
   const start = useRef<number | null>(null);
@@ -86,6 +89,9 @@ export function Envelope({
     <div className={`envelope envelope--${phase}`}>
       <div className="envelope__stage">
         {burst && <GiftBurst />}
+        {/* Big Santa behind the envelope, reading the letter over the top of it. His geometry
+            is tied to this drawing's 320 x 380 box (see .peek in christmas.css). */}
+        {open && <PeekingSanta rise={wasSealed.current} />}
         <svg className="envelope__svg" viewBox="0 -150 320 380" aria-hidden>
           <defs>
             <linearGradient id="env-body" x1="0" y1="0" x2="0" y2="1">

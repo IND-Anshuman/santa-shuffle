@@ -402,7 +402,18 @@ export async function markBought(circleId: string, bought: boolean) {
   const me = state.meId!;
   patchCircle(circleId, (c) => ({
     ...c,
-    members: c.members.map((m) => (m.id === me ? { ...m, boughtAt: bought ? now() : undefined } : m)),
+    members: c.members.map((m) =>
+      m.id === me ? { ...m, boughtAt: bought ? now() : undefined, shippedAt: bought ? m.shippedAt : undefined } : m,
+    ),
+  }));
+}
+
+export async function markShipped(circleId: string, shipped: boolean) {
+  if (LIVE) return live.markShipped(circleId, shipped);
+  const me = state.meId!;
+  patchCircle(circleId, (c) => ({
+    ...c,
+    members: c.members.map((m) => (m.id === me && m.boughtAt ? { ...m, shippedAt: shipped ? now() : undefined } : m)),
   }));
 }
 
@@ -495,7 +506,7 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
       m.id === p.userId
         ? { ...m, leftAt: now() }
         : plan.changed.includes(m.id)
-          ? { ...m, boughtAt: undefined }
+          ? { ...m, boughtAt: undefined, shippedAt: undefined }
           : m,
     ),
   };

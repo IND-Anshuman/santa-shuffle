@@ -29,7 +29,7 @@ export function NoticesSheet({ open, onClose }: { open: boolean; onClose: () => 
   }, [open, unreadIds]);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Notifications">
+    <Sheet open={open} onClose={onClose} title="Notifications" drawer>
       {mine.length === 0 ? (
         <p className="muted">Nothing yet. You'll hear here when your envelope is ready.</p>
       ) : (

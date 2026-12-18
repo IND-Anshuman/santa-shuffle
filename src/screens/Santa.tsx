@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { Ban, ExternalLink, UserMinus } from 'lucide-react';
-import { markBought, myRecipient, useStore, wishlistKey } from '../lib/store';
+import { markBought, markShipped, myRecipient, useStore, wishlistKey } from '../lib/store';
 import { budget, firstName, mediumDate, postmarkDate, shipByDate, linkHost } from '../lib/format';
 import { Page } from '../components/Page';
 import { ButtonLink, Card, SecretNote, Switch } from '../components/ui';
@@ -104,6 +104,23 @@ export default function Santa() {
           }}
           label="I’ve bought it"
           hint="If someone drops out later, we won’t move you to a new person."
+        />
+        <Switch
+          id="shipped"
+          checked={!!me.shippedAt}
+          disabled={!me.boughtAt}
+          onChange={(v) => {
+            void attempt.run(async () => {
+              await markShipped(circle.id, v);
+              toast(v ? 'Marked as shipped' : 'Unmarked');
+            });
+          }}
+          label="I’ve shipped it"
+          hint={
+            me.boughtAt
+              ? `Posted it, or handed it to a courier, addressed to ${name}.`
+              : 'Tick “I’ve bought it” first.'
+          }
         />
       </Card>
 

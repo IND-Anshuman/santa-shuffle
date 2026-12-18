@@ -44,7 +44,8 @@ export function journeyFor(circle: Circle, meId: string, opened: boolean, leavin
   if (leaving) return { done: 2, next: 'You’ve dropped out. Waiting for the organizer to repair the draw.' };
   if (!opened) return { done: 2, next: 'Your envelope is ready. Break the seal.' };
   if (!me?.boughtAt) return { done: 3, next: `Buy and ship by ${shipByDate(circle.revealDate, circle.shipByDays)}.` };
-  return { done: 4, next: `All set. Reveal on ${mediumDate(circle.revealDate)}.` };
+  if (!me.shippedAt) return { done: 4, next: `Bought. Ship it by ${shipByDate(circle.revealDate, circle.shipByDays)}, then tick shipped.` };
+  return { done: 4, next: `Shipped. All set. Reveal on ${mediumDate(circle.revealDate)}.` };
 }
 
 /** Five-stop progress track with an animated fill. */

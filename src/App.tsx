@@ -4,6 +4,9 @@ import { MotionConfig } from 'motion/react';
 import { LIVE, ensureReceipts, useStore } from './lib/store';
 import { boot, refreshAll } from './lib/live';
 import { WaxSeal } from './components/postal';
+import { CursorFx } from './components/CursorFx';
+import { SantaDefs } from './components/santas';
+import { SnowPlay } from './components/SnowPlay';
 import { ToastProvider } from './components/Toast';
 import Home from './screens/Home';
 import SignIn from './screens/SignIn';
@@ -60,7 +63,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
+        <SantaDefs />
         <ScrollToTop />
+        <CursorFx />
+        <SnowPlay />
         {!meId ? (
           <SignIn />
         ) : (
