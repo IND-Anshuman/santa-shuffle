@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "sf mono",
+        "createdAt": "2026-12-17T08:56:02.512Z",
+        "reason": "System monospace used only for data: receipt hash and invite link"
+      }
+    ]
+  }
+}
