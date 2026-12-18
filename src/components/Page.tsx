@@ -43,9 +43,9 @@ export function Page({
               <ChevronLeft size={22} aria-hidden />
             </button>
           ) : (
-            <Link to="/" className="wordmark" aria-label="Sealed Santa, home">
+            <Link to="/" className="wordmark" aria-label="Santa Shuffle, home">
               <Holly size={28} onDark />
-              Sealed Santa
+              Santa Shuffle
             </Link>
           )}
           {title && <p className="topbar__title">{title}</p>}

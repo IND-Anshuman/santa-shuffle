@@ -1389,3 +1389,60 @@ input[type='date'].input {
 .envelope-wrap {
   overflow-x: clip;
 }
+
+/* ---------- one-time tips ---------- */
+.tips {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 40;
+  max-width: min(320px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.tip {
+  position: relative;
+  padding: 12px 40px 12px 14px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lift);
+  pointer-events: auto;
+}
+
+.tip__title {
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+
+.tip__text {
+  margin-top: 2px;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
+.tip__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.tip__close:hover {
+  background: var(--paper-2);
+}
+
+/* Phones have the action bar along the bottom; sit above it. */
+@media (max-width: 699px) {
+  .tips {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

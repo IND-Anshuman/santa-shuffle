@@ -42,8 +42,8 @@ export interface SealedData {
 export function createSealedData(scope: Construct): SealedData {
   const key = (id: string, purpose: string) =>
     new kms.Key(scope, id, {
-      description: `Sealed Santa — seals ${purpose} (context purpose=${purpose})`,
-      alias: `alias/sealed-santa-${purpose}`,
+      description: `Santa Shuffle — seals ${purpose} (context purpose=${purpose})`,
+      alias: `alias/santa-shuffle-${purpose}`,
       enableKeyRotation: true,
       removalPolicy: RemovalPolicy.DESTROY,
     });

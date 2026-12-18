@@ -15,7 +15,7 @@ export default function Invite() {
   if (!circle || !me) return <NotInCircle />;
 
   const link = `${window.location.origin}/join/${circle.id}#${circle.inviteToken}`;
-  const message = `Secret Santa time! Join “${circle.name}” on Sealed Santa. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal on ${longDate(circle.revealDate)}. Nobody can peek at who drew whom.\n${link}`;
+  const message = `Secret Santa time! Join “${circle.name}” on Santa Shuffle. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal on ${longDate(circle.revealDate)}. Nobody can peek at who drew whom.\n${link}`;
   const organizer = circle.members.find((m) => m.id === circle.organizerId);
   const closed = circle.status !== 'open';
   // The server returns the invite token once, when the circle is created, so

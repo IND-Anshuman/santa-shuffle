@@ -195,7 +195,7 @@ export const inDays = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 export const PLANS = {
-  name: "Sealed Santa",
+  name: "Santa Shuffle",
   budgetMin: 500,
   budgetMax: 1500,
   currency: "INR",

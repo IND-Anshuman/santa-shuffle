@@ -164,7 +164,7 @@ for (const fn of Object.values(lambdaFor)) {
 backend.data.resources.cfnResources.cfnGraphqlApi.xrayEnabled = true;
 
 const obs = backend.createStack("Observability");
-const alerts = new sns.Topic(obs, "OpsAlerts", { displayName: "Sealed Santa ops alerts" });
+const alerts = new sns.Topic(obs, "OpsAlerts", { displayName: "Santa Shuffle ops alerts" });
 const action = new cwactions.SnsAction(alerts);
 
 for (const [id, sm] of [
@@ -183,7 +183,7 @@ new cloudwatch.Alarm(obs, "SolveErrors", {
 }).addAlarmAction(action);
 
 const dashboard = new cloudwatch.Dashboard(obs, "Dashboard", {
-  dashboardName: `SealedSanta-${obs.stackName}`,
+  dashboardName: `SantaShuffle-${obs.stackName}`,
 });
 dashboard.addWidgets(
   new cloudwatch.GraphWidget({

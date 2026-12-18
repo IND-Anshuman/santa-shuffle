@@ -1,3 +1,4 @@
+import { markTipSeen } from '../lib/tips';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useToast } from './Toast';
@@ -131,9 +132,6 @@ export function SnowPlay() {
     let prevScroll = window.scrollY;
     let raf = 0;
     let last = performance.now();
-    const started = last;
-    let hinted = sessionStorage.getItem('snowplay-hint') === '1';
-    let touched = false;
 
     const ptr = { id: -1, ball: null as Ball | null, cx: 0, cy: 0, hist: [] as { x: number; y: number; t: number }[] };
     const celebrated = new Set<string>();
@@ -347,7 +345,7 @@ export function SnowPlay() {
       if (!ball) return;
       e.preventDefault();
       e.stopPropagation();
-      touched = true;
+      markTipSeen('snow');
       ptr.id = e.pointerId;
       ptr.ball = ball;
       ptr.cx = e.clientX;
@@ -760,13 +758,6 @@ export function SnowPlay() {
         }
       }
       for (const k of [...stableFor.keys()]) if (!seen.has(k)) stableFor.delete(k);
-
-      // a hint, once, when there is something to play with
-      if (!hinted && !touched && now - started > 7000 && surfs.length) {
-        hinted = true;
-        sessionStorage.setItem('snowplay-hint', '1');
-        toastRef.current('Press the snow on a card and drag to roll a snowball');
-      }
 
       // draw
       ctx!.clearRect(0, 0, W, H);

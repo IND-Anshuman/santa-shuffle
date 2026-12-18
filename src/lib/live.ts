@@ -396,7 +396,7 @@ export async function markBought(id: string, bought: boolean) {
 }
 
 // The server has no shipped/received fields yet, so they live on this device only.
-const SHIP_KEY = 'sealed-santa-shipping';
+const SHIP_KEY = 'santa-shuffle-shipping';
 interface LocalShip extends Shipment {
   shippedAt?: string;
   receivedAt?: string;

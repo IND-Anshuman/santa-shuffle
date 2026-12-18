@@ -10,6 +10,7 @@ import {
 
 import { HatArt, SleighSanta } from "./santas";
 import { Cottage, Pine } from "./Scenery";
+import { markTipSeen } from "../lib/tips";
 
 /* ------------------------------------------------------------------ */
 /* Reindeer, sleigh and Santa. Drawn facing right, flying.             */
@@ -336,6 +337,7 @@ function FlyingSleigh() {
     const down = (e: PointerEvent) => {
       if (s.held) return;
       e.preventDefault();
+      markTipSeen("sleigh");
       try {
         target.setPointerCapture(e.pointerId);
       } catch {

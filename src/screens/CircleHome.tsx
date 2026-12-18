@@ -392,7 +392,7 @@ function Drawn({
   const iAmLeaving = useStore((s) => isLeaving(s, circle.id, me.id));
   const opening = useAttempt();
 
-  const groupMsg = `Names are drawn for “${circle.name}”! Open Sealed Santa to break your seal. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal ${longDate(circle.revealDate)}.`;
+  const groupMsg = `Names are drawn for “${circle.name}”! Open Santa Shuffle to break your seal. Budget ${budget(circle.budgetMin, circle.budgetMax, circle.currency)}, reveal ${longDate(circle.revealDate)}.`;
 
   return (
     <Page

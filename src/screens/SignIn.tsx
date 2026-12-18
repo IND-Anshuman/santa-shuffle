@@ -69,7 +69,7 @@ export default function SignIn() {
       <Backdrop />
       <SkyScene height={380} className="signin__sky">
         <WaxSeal size={84} />
-        <h1>Sealed Santa</h1>
+        <h1>Santa Shuffle</h1>
         <p>
           {invited ? (
             <>

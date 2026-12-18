@@ -79,7 +79,7 @@ export interface State {
   seen: Record<string, number>;
 }
 
-const KEY = LIVE ? 'sealed-santa' : 'sealed-santa-demo';
+const KEY = LIVE ? 'santa-shuffle' : 'santa-shuffle-demo';
 /** In live mode only these stay on the phone. Recipients and pairings never do. */
 const KEPT_LIVE = ['opened', 'seen', 'ruleLabels', 'invites'] as const;
 

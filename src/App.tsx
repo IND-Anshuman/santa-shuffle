@@ -6,6 +6,7 @@ import { boot, refreshAll } from './lib/live';
 import { WaxSeal } from './components/postal';
 import { SantaDefs } from './components/santas';
 import { SnowPlay } from './components/SnowPlay';
+import { PlayTips } from './components/PlayTips';
 import { ToastProvider } from './components/Toast';
 import Home from './screens/Home';
 import SignIn from './screens/SignIn';
@@ -65,6 +66,7 @@ export default function App() {
         <SantaDefs />
         <ScrollToTop />
         <SnowPlay />
+        <PlayTips />
         {!meId ? (
           <SignIn />
         ) : (

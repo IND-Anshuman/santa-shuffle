@@ -31,7 +31,7 @@ describe("createCircle", () => {
     const { circleId, inviteToken } = await ask("createCircle", ira, PLANS);
     expect(await circleOf(circleId)).toMatchObject({
       __typename: "Circle",
-      name: "Sealed Santa",
+      name: "Santa Shuffle",
       budgetMin: 500,
       budgetMax: 1500,
       currency: "INR",
