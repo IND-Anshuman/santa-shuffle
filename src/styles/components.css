@@ -1383,7 +1383,9 @@ input[type='date'].input {
   font-weight: 650;
 }
 
-/* Santa peeks a little past the envelope; on a phone that must not widen the page. */
-.page__main {
+/* Santa's box reaches a little past the envelope's sides; on a phone that would
+   widen the page. Clip sideways only, so he can still rise above the envelope, and
+   only here, so full-width skies elsewhere still reach both edges. */
+.envelope-wrap {
   overflow-x: clip;
 }
