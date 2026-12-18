@@ -72,7 +72,7 @@ html {
   /* The sky runs edge to edge; its words line up with the page column. */
   .sky--bleed {
     width: var(--vw);
-    margin: -4px calc(50% - var(--vw) / 2) 16px;
+    margin: -20px calc(50% - var(--vw) / 2) 16px;
   }
 
   .sky__content {

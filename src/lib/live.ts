@@ -12,6 +12,7 @@ import type { Lobby, SantaView, WishlistItem } from '../../shared/api';
 import type { HealPlan } from './draw';
 import type { CheckResult } from './receipt';
 import { uid } from './rng';
+import type { Shipment } from './shipping';
 import type { Circle, HealMode, Member, Notice, NoticeKind, PairRule, RuleLabel, Wishlist } from './types';
 
 const k = (circleId: string, userId: string) => `${circleId}:${userId}`;
@@ -84,6 +85,13 @@ function daysBetween(from: string, to: string) {
   return Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS));
 }
 
+function localShip(circleId: string, bought: boolean): Pick<Member, 'shippedAt' | 'courier' | 'trackingId' | 'receivedAt'> {
+  const mine = shipMap()[`${circleId}:${getState().meId}`] ?? {};
+  return bought
+    ? { shippedAt: mine.shippedAt, courier: mine.courier, trackingId: mine.trackingId, receivedAt: mine.receivedAt }
+    : { receivedAt: mine.receivedAt };
+}
+
 export function applyLobby(l: Lobby) {
   const id = l.circle.id;
   const s = getState();
@@ -97,7 +105,7 @@ export function applyLobby(l: Lobby) {
       city: m.city,
       joinedAt: old?.joinedAt ?? '',
       boughtAt: bought ? (old?.boughtAt ?? new Date().toISOString()) : undefined,
-      shippedAt: bought && m.id === s.meId ? (old?.shippedAt ?? readShipped(id)) : undefined,
+      ...(m.id === s.meId ? localShip(id, bought) : {}),
     };
   });
   const rules: PairRule[] = l.rules.map(({ a, b }) => {
@@ -374,45 +382,77 @@ export async function markBought(id: string, bought: boolean) {
             ...c,
             members: c.members.map((m) =>
               m.id === mine
-                ? { ...m, boughtAt: bought ? new Date().toISOString() : undefined, shippedAt: bought ? m.shippedAt : undefined }
+                ? {
+                    ...m,
+                    boughtAt: bought ? new Date().toISOString() : undefined,
+                    ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined }),
+                  }
                 : m,
             ),
           },
     ),
   }));
-  if (!bought) writeShipped(id, undefined);
+  if (!bought) writeShip(id, { receivedAt: readShip(id).receivedAt });
 }
 
-// The server has no "shipped" field yet, so this lives on this device only.
-const SHIPPED_KEY = 'sealed-santa-shipped';
-function shippedMap(): Record<string, string> {
+// The server has no shipped/received fields yet, so they live on this device only.
+const SHIP_KEY = 'sealed-santa-shipping';
+interface LocalShip extends Shipment {
+  shippedAt?: string;
+  receivedAt?: string;
+}
+function shipMap(): Record<string, LocalShip> {
   try {
-    return JSON.parse(localStorage.getItem(SHIPPED_KEY) ?? '{}') as Record<string, string>;
+    return JSON.parse(localStorage.getItem(SHIP_KEY) ?? '{}') as Record<string, LocalShip>;
   } catch {
     return {};
   }
 }
-function readShipped(circleId: string): string | undefined {
-  return shippedMap()[`${circleId}:${me()}`];
+function readShip(circleId: string): LocalShip {
+  return shipMap()[`${circleId}:${me()}`] ?? {};
 }
-function writeShipped(circleId: string, at: string | undefined) {
-  const map = shippedMap();
-  if (at) map[`${circleId}:${me()}`] = at;
-  else delete map[`${circleId}:${me()}`];
+function writeShip(circleId: string, next: LocalShip) {
+  const map = shipMap();
+  const key = `${circleId}:${me()}`;
+  if (Object.values(next).some(Boolean)) map[key] = next;
+  else delete map[key];
   try {
-    localStorage.setItem(SHIPPED_KEY, JSON.stringify(map));
+    localStorage.setItem(SHIP_KEY, JSON.stringify(map));
   } catch {
     /* private mode: it just won't survive a reload */
   }
 }
 
-export async function markShipped(id: string, shipped: boolean) {
+export async function markShipped(id: string, shipped: boolean, details?: Shipment) {
   const mine = me();
-  const at = shipped ? new Date().toISOString() : undefined;
-  writeShipped(id, at);
+  const prev = readShip(id);
+  const next: LocalShip = shipped
+    ? { ...prev, shippedAt: prev.shippedAt ?? new Date().toISOString(), courier: details?.courier, trackingId: details?.trackingId }
+    : { receivedAt: prev.receivedAt };
+  writeShip(id, next);
   set((s) => ({
     circles: s.circles.map((c) =>
-      c.id !== id ? c : { ...c, members: c.members.map((m) => (m.id === mine && m.boughtAt ? { ...m, shippedAt: at } : m)) },
+      c.id !== id
+        ? c
+        : {
+            ...c,
+            members: c.members.map((m) =>
+              m.id === mine && m.boughtAt
+                ? { ...m, shippedAt: next.shippedAt, courier: next.courier, trackingId: next.trackingId }
+                : m,
+            ),
+          },
+    ),
+  }));
+}
+
+export async function markReceived(id: string, received: boolean) {
+  const mine = me();
+  const next: LocalShip = { ...readShip(id), receivedAt: received ? new Date().toISOString() : undefined };
+  writeShip(id, next);
+  set((s) => ({
+    circles: s.circles.map((c) =>
+      c.id !== id ? c : { ...c, members: c.members.map((m) => (m.id === mine ? { ...m, receivedAt: next.receivedAt } : m)) },
     ),
   }));
 }

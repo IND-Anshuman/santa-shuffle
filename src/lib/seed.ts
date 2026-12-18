@@ -10,6 +10,15 @@ const m = (id: string, name: string, city: string, daysAgo: number): Member => (
   joinedAt: t(daysAgo),
 });
 
+// A gift already posted (and maybe arrived), for the demo circle.
+const sent = (x: Member, shippedDaysAgo: number, receivedDaysAgo?: number): Member => ({
+  ...x,
+  boughtAt: t(shippedDaysAgo + 2),
+  shippedAt: t(shippedDaysAgo),
+  courier: 'india-post',
+  receivedAt: receivedDaysAgo === undefined ? undefined : t(receivedDaysAgo),
+});
+
 export const ME = 'u-aarav';
 
 export const seedUsers: User[] = [
@@ -57,11 +66,11 @@ const cousins: Circle = {
   members: [
     m('u-tanvi', 'Tanvi Sharma', 'Indore', 6),
     m(ME, 'Aarav Mehta', 'Jabalpur', 6),
-    m('u-arjun', 'Arjun Sharma', 'Bhopal', 5),
+    sent(m('u-arjun', 'Arjun Sharma', 'Bhopal', 5), 3, 1),
     m('u-naina', 'Naina Sharma', 'Lucknow', 5),
-    m('u-vihaan', 'Vihaan Gupta', 'Jaipur', 5),
-    m('u-priya', 'Priya Verma', 'Nagpur', 4),
-    m('u-kunal', 'Kunal Joshi', 'Surat', 4),
+    sent(m('u-vihaan', 'Vihaan Gupta', 'Jaipur', 5), 2),
+    sent(m('u-priya', 'Priya Verma', 'Nagpur', 4), 4, 2),
+    sent(m('u-kunal', 'Kunal Joshi', 'Surat', 4), 1),
     m('u-sara', 'Sara Thomas', 'Kochi', 4),
     m('u-om', 'Om Patil', 'Nashik', 4),
   ],

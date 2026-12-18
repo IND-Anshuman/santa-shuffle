@@ -90,8 +90,7 @@
 .btn--primary {
   background: var(--cranberry);
   color: var(--paper);
-  border-color: var(--cranberry-deep);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  border-color: var(--cranberry);
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -1316,4 +1315,70 @@ input[type='date'].input {
     transform: translateY(-10px);
     opacity: 0;
   }
+}
+
+/* ---------- shipping and receipt ---------- */
+.ship-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--paper-line);
+}
+
+.ship-form .field {
+  margin-bottom: 0;
+}
+
+.ship-form__saved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pine);
+}
+
+.gifts__sum {
+  margin: 4px 0 var(--space-3);
+  font-weight: 650;
+}
+
+.gifts {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.gifts__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--paper-line);
+}
+
+.gifts__row:first-child {
+  border-top: none;
+}
+
+.gifts__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gifts__tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 68px;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
+.gifts__tick--on {
+  color: var(--pine);
+  font-weight: 650;
 }

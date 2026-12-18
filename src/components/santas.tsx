@@ -329,21 +329,6 @@ export function SleighSanta() {
 const PEEK_BOX = { left: '-14%', right: '-14%', top: '-24%', bottom: '5.3%' } as const;
 
 /** A four-point sparkle, drawn around the origin. */
-function Spark({ x, y, size, delay }: { x: number; y: number; size: number; delay: number }) {
-  const s = size;
-  return (
-    <path
-      className="peek__spark"
-      style={{ animationDelay: `${delay}ms` }}
-      transform={`translate(${x} ${y})`}
-      d={`M0 ${-s} C${s * 0.14} ${-s * 0.14} ${s * 0.14} ${-s * 0.14} ${s} 0 C${s * 0.14} ${s * 0.14} ${s * 0.14} ${s * 0.14} 0 ${s} C${-s * 0.14} ${s * 0.14} ${-s * 0.14} ${s * 0.14} ${-s} 0 C${-s * 0.14} ${-s * 0.14} ${-s * 0.14} ${-s * 0.14} 0 ${-s} Z`}
-      fill="#ffe9a8"
-      stroke="#e8b84a"
-      strokeWidth={0.8}
-    />
-  );
-}
-
 /** A mitten gripping the top edge of the letter; the thumb points inward. */
 function GrippingMitten() {
   return (
@@ -390,8 +375,6 @@ export function PeekingSanta({ rise = true }: { rise?: boolean }) {
     <>
       <motion.div className="peek peek--back" style={PEEK_BOX} {...motionProps} aria-hidden>
         <svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet">
-          {/* a soft warm glow that fades to nothing well inside the box, so it never shows an edge */}
-          <circle cx={200} cy={150} r={112} fill="url(#sa-glow)" />
 
           {/* body: rounded shoulders, tucked behind the envelope below */}
           <path
@@ -414,12 +397,6 @@ export function PeekingSanta({ rise = true }: { rise?: boolean }) {
               <SantaFace eyes="look" />
             </g>
           </g>
-
-          <Spark x={62} y={86} size={9} delay={0} />
-          <Spark x={338} y={64} size={11} delay={700} />
-          <Spark x={104} y={24} size={7} delay={1300} />
-          <Spark x={304} y={28} size={7} delay={400} />
-          <Spark x={352} y={122} size={6} delay={1000} />
         </svg>
       </motion.div>
       <motion.div className="peek peek--front" style={PEEK_BOX} {...motionProps} aria-hidden>

@@ -19,6 +19,11 @@ export interface Member {
   boughtAt?: string;
   /** Posted or handed to a courier. Only ever set after buying. */
   shippedAt?: string;
+  /** One of the ids in shipping.ts. Never shown to anyone but the Santa. */
+  courier?: string;
+  trackingId?: string;
+  /** The person this member is Santa for has their gift. Set by the recipient, about their own gift. */
+  receivedAt?: string;
 }
 
 export interface WishItem {

@@ -11,6 +11,7 @@ import { buildReceipt, verifyReveal, type Pairing, type VerifyOutput } from './r
 import { planHeal, solve, type Allowed, type HealPlan } from './draw';
 import { shipDaysFor, firstName, todayIso } from './format';
 import { uid } from './rng';
+import type { Shipment } from './shipping';
 import {
   ME,
   seedCircles,
@@ -403,17 +404,31 @@ export async function markBought(circleId: string, bought: boolean) {
   patchCircle(circleId, (c) => ({
     ...c,
     members: c.members.map((m) =>
-      m.id === me ? { ...m, boughtAt: bought ? now() : undefined, shippedAt: bought ? m.shippedAt : undefined } : m,
+      m.id === me ? { ...m, boughtAt: bought ? now() : undefined, ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined }) } : m,
     ),
   }));
 }
 
-export async function markShipped(circleId: string, shipped: boolean) {
-  if (LIVE) return live.markShipped(circleId, shipped);
+export async function markShipped(circleId: string, shipped: boolean, details?: Shipment) {
+  if (LIVE) return live.markShipped(circleId, shipped, details);
   const me = state.meId!;
   patchCircle(circleId, (c) => ({
     ...c,
-    members: c.members.map((m) => (m.id === me && m.boughtAt ? { ...m, shippedAt: shipped ? now() : undefined } : m)),
+    members: c.members.map((m) => {
+      if (m.id !== me || !m.boughtAt) return m;
+      if (!shipped) return { ...m, shippedAt: undefined, courier: undefined, trackingId: undefined };
+      return { ...m, shippedAt: m.shippedAt ?? now(), courier: details?.courier, trackingId: details?.trackingId };
+    }),
+  }));
+}
+
+/** I have my gift. This is about the gift I received, so it never says who sent it. */
+export async function markReceived(circleId: string, received: boolean) {
+  if (LIVE) return live.markReceived(circleId, received);
+  const me = state.meId!;
+  patchCircle(circleId, (c) => ({
+    ...c,
+    members: c.members.map((m) => (m.id === me ? { ...m, receivedAt: received ? now() : undefined } : m)),
   }));
 }
 
@@ -506,7 +521,7 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
       m.id === p.userId
         ? { ...m, leftAt: now() }
         : plan.changed.includes(m.id)
-          ? { ...m, boughtAt: undefined, shippedAt: undefined }
+          ? { ...m, boughtAt: undefined, shippedAt: undefined, courier: undefined, trackingId: undefined }
           : m,
     ),
   };

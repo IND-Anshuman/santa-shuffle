@@ -37,6 +37,7 @@ import { Stamp, WaxSeal } from "../components/postal";
 import { GiftPile, SleighFlyby } from "../components/christmas";
 import { DancingSanta } from "../components/santas";
 import { Journey, journeyFor } from "../components/Journey";
+import { GiftProgress, ReceivedSwitch } from "../components/Shipping";
 import { Sheet } from "../components/Sheet";
 import { useAttempt } from "../lib/useAttempt";
 import { NotInCircle, useCircle } from "./useCircle";
@@ -536,6 +537,9 @@ function Drawn({
               </div>
             )}
           </div>
+
+          {!iAmLeaving && <ReceivedSwitch circle={circle} me={me} />}
+          {isOrganizer && !LIVE && <GiftProgress circle={circle} />}
 
           {!isOrganizer && !iAmLeaving && !revealOpen && (
             <button

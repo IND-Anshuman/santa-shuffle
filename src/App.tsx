@@ -4,7 +4,6 @@ import { MotionConfig } from 'motion/react';
 import { LIVE, ensureReceipts, useStore } from './lib/store';
 import { boot, refreshAll } from './lib/live';
 import { WaxSeal } from './components/postal';
-import { CursorFx } from './components/CursorFx';
 import { SantaDefs } from './components/santas';
 import { SnowPlay } from './components/SnowPlay';
 import { ToastProvider } from './components/Toast';
@@ -65,7 +64,6 @@ export default function App() {
       <ToastProvider>
         <SantaDefs />
         <ScrollToTop />
-        <CursorFx />
         <SnowPlay />
         {!meId ? (
           <SignIn />

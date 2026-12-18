@@ -166,7 +166,7 @@ export function ShipBy({ revealIso, days, bought }: { revealIso: string; days: n
   const left = Math.ceil((ship.getTime() - now.getTime()) / 86400000);
   const tone = bought ? 'done' : left <= 2 ? 'urgent' : left <= 6 ? 'soon' : 'calm';
   const text = bought
-    ? 'Gift bought. Nice work, Santa.'
+    ? 'Gift bought.'
     : left > 1
       ? `${left} days left to ship`
       : left === 1

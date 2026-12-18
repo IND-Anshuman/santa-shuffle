@@ -7,6 +7,7 @@ import { ButtonLink, Card, SecretNote, Switch } from '../components/ui';
 import { Postmark, Stamp } from '../components/postal';
 import { SantaHat } from '../components/christmas';
 import { ShipBy } from '../components/bits';
+import { ShipmentForm } from '../components/Shipping';
 import { useToast } from '../components/Toast';
 import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
@@ -122,6 +123,7 @@ export default function Santa() {
               : 'Tick “I’ve bought it” first.'
           }
         />
+        {me.shippedAt && <ShipmentForm circle={circle} me={me} name={name} />}
       </Card>
 
       <SecretNote>{name} doesn’t know it’s you. Keep it that way until reveal night.</SecretNote>

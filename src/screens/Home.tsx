@@ -1,12 +1,22 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { LIVE, activeMembers, isRevealOpen, signOut, useStore } from "../lib/store";
-import { budget, firstName, postmarkDate, shortDate } from "../lib/format";
+import {
+  LIVE,
+  activeMembers,
+  isRevealOpen,
+  signOut,
+  useStore,
+} from "../lib/store";
+import { budget, firstName, shortDate } from "../lib/format";
 import { Page } from "../components/Page";
 import { ButtonLink } from "../components/ui";
 import { StatusChip } from "../components/bits";
-import { Postmark, Stamp, WaxSeal } from "../components/postal";
-import { ChristmasCountdown, SantaHat, SkyScene } from "../components/christmas";
+import { Stamp, WaxSeal } from "../components/postal";
+import {
+  ChristmasCountdown,
+  SantaHat,
+  SkyScene,
+} from "../components/christmas";
 import { JourneyBar, journeyFor } from "../components/Journey";
 
 function greeting() {
@@ -32,14 +42,16 @@ export default function Home() {
     <Page
       wide
       action={
-        <ButtonLink
-          to="/new"
-          variant="primary"
-          block
-          icon={<Plus size={18} aria-hidden />}
-        >
-          Start a circle
-        </ButtonLink>
+        circles.length > 0 ? undefined : (
+          <ButtonLink
+            to="/new"
+            variant="primary"
+            block
+            icon={<Plus size={18} aria-hidden />}
+          >
+            Start a circle
+          </ButtonLink>
+        )
       }
     >
       <SkyScene height={250} className="sky--bleed home-sky">
@@ -72,17 +84,10 @@ export default function Home() {
         <ul className="circle-list">
           {circles.map((c) => {
             const members = activeMembers(c);
-            const organizer = c.members.find((m) => m.id === c.organizerId);
             const status = isRevealOpen(c) ? "reveal" : c.status;
             return (
               <li key={c.id}>
                 <Link to={`/c/${c.id}`} className="paper postcard">
-                  <Postmark
-                    className="postcard__mark"
-                    top={organizer?.city ?? "Circle"}
-                    bottom={postmarkDate(c.revealDate)}
-                    size={70}
-                  />
                   <div className="postcard__body">
                     <StatusChip status={status} />
                     <h2 className="postcard__name">{c.name}</h2>
@@ -110,7 +115,9 @@ export default function Home() {
                         {c.organizerId === meId ? " · you organize" : ""}
                       </span>
                     </div>
-                    <JourneyBar state={journeyFor(c, meId, !!opened[`${c.id}:${meId}`])} />
+                    <JourneyBar
+                      state={journeyFor(c, meId, !!opened[`${c.id}:${meId}`])}
+                    />
                   </div>
                 </Link>
               </li>

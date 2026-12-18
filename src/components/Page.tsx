@@ -4,7 +4,6 @@ import { motion } from 'motion/react';
 import { Bell, ChevronLeft, FlaskConical } from 'lucide-react';
 import { LIVE, useStore } from '../lib/store';
 import { Holly } from './postal';
-import { FairyLights } from './christmas';
 import { NoticesSheet } from './NoticesSheet';
 import { Backdrop } from './Scenery';
 import { DemoSheet } from './DemoSheet';
@@ -68,7 +67,6 @@ export function Page({
             )}
           </div>
         </div>
-        <FairyLights />
       </header>
 
       <motion.main
