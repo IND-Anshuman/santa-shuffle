@@ -1,5 +1,5 @@
 /**
- * Draw + Heal orchestration. docs/core.md §state machines. Owner: C1.
+ * Draw + Heal orchestration.
  *
  * NO PLAINTEXT IN STATE. Every step's input is exactly { circleId, version } and the
  * pairings are produced, sealed and written to DynamoDB entirely inside solveAndSeal /
@@ -10,7 +10,7 @@
  *   draw: Validate -> SolveAndSeal -> ($.solve.ok ? PublishReceipt -> Notify : Explain)
  *   heal: HealStep -> PublishReceipt -> Notify
  *
- * docs/core.md: every step is safe to run again; retry everything except `Refusal`
+ * Every step is safe to run again; retry everything except `Refusal`
  * (which won't change); any error left over goes to `release`, which reopens the draw
  * or finishes/drops a repair. release gets the same retry. Both machines live in the
  * SAME stack as the Lambdas (see backend.ts) so the SM->Lambda and startDraw/heal->SM

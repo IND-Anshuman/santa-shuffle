@@ -1,5 +1,5 @@
 /**
- * Amplify Data (AppSync) schema. technical-plan.md §3. Owner: C1 (schema) + C2 (resolvers).
+ * Amplify Data (AppSync) schema.
  *
  * Principle: clients READ some models directly, but every write that touches another
  * person goes through a Lambda-backed custom mutation. The Sealed/Veto/Member/PublicRule

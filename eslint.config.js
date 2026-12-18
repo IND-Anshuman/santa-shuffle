@@ -28,7 +28,7 @@ export default tseslint.config(
   },
   {
     // Backend function code: a stray console.log is a privacy risk — use the log() helper,
-    // which strips recipient ids (technical-plan.md §8).
+    // which strips recipient ids.
     files: ['amplify/functions/**/*.ts'],
     rules: {
       'no-console': 'error',

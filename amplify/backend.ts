@@ -1,5 +1,5 @@
 /**
- * Backend composition root. docs/core.md; technical-plan.md §8, §9. Owner: C1.
+ * Backend composition root.
  *
  * Single source of truth: amplify/functions/access.ts lists every setting each function
  * reads and the actions it takes on it, and a test fails if that list drifts from the
@@ -8,7 +8,7 @@
  * permissions can never drift from what the handlers actually use. That is the whole
  * least-privilege story: the IAM policy is generated from the code's declared needs.
  *
- * Stacks (docs/core.md): all functions are resourceGroupName:"data", so they share the
+ * Stacks: all functions are resourceGroupName:"data", so they share the
  * Amplify data stack. The two KMS keys and both state machines MUST live in that same
  * stack — the key policies name the function roles and the machines invoke the function
  * Lambdas, so a separate stack would create a CloudFormation cycle. The custom tables go
@@ -73,7 +73,7 @@ const { drawStateMachine, healStateMachine } = createWorkflows(dataStack, {
   healStep: L(backend.healStep),
 });
 
-// TTL on the Amplify-managed model tables too (docs/core.md: "the amplify ones too").
+// TTL on the Amplify-managed model tables too.
 const model = (name: string): dynamodb.ITable => backend.data.resources.tables[name];
 for (const name of ["Circle", "Wishlist", "Receipt", "Notice"]) {
   backend.data.resources.cfnResources.amplifyDynamoDbTables[name].timeToLiveAttribute = {
@@ -118,7 +118,7 @@ const lambdaFor: Record<FunctionName, lambda.Function> = {
 };
 
 /**
- * KMS grants go in the key policy, scoped by encryption context (docs/core.md): the
+ * KMS grants go in the key policy, scoped by encryption context: the
  * principal may Encrypt/Decrypt only when kms:EncryptionContext:purpose matches, so a
  * grant on the pairing key is useless against anything not sealed as a pairing.
  */

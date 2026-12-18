@@ -1,10 +1,10 @@
 /**
- * Sealed data plane. technical-plan.md §3, §8; docs/core.md. Owner: C1.
+ * Sealed data plane.
  *
  * Four custom tables + two KMS keys, created in the SAME stack as the functions (the
- * Amplify "data" group stack — see backend.ts). docs/core.md: "both keys and both state
- * machines go in the same stack, or cdk finds a cycle" — the key policies name the
- * function roles as principals, so a separate key stack would point back at the data
+ * Amplify "data" group stack — see backend.ts). Both keys and both state machines go
+ * in that same stack, or CDK finds a cycle: the key policies name the function roles
+ * as principals, so a separate key stack would point back at the data
  * stack and CloudFormation would reject the cycle.
  *
  * The real access-control guarantee is the KMS *encryption context*, enforced in the key
@@ -14,7 +14,7 @@
  *   veto    -> { circleId, userId,  purpose:'veto'    }
  * so a Lambda tricked into reading another row still cannot turn ciphertext into a name.
  *
- * Key schema (docs/core.md); the attribute bodies are owned by C2 (_common/dynamo.ts):
+ * Key schema; the attribute bodies are owned by C2 (_common/dynamo.ts):
  *   Member      pk=circleId  sk=userId
  *   PublicRule  pk=circleId  sk=ruleId
  *   Veto        pk=circleId  sk=userId
