@@ -1382,3 +1382,8 @@ input[type='date'].input {
   color: var(--pine);
   font-weight: 650;
 }
+
+/* Santa peeks a little past the envelope; on a phone that must not widen the page. */
+.page__main {
+  overflow-x: clip;
+}
