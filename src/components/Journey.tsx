@@ -45,6 +45,7 @@ export function journeyFor(circle: Circle, meId: string, opened: boolean, leavin
   if (!opened) return { done: 2, next: 'Your envelope is ready. Break the seal.' };
   if (!me?.boughtAt) return { done: 3, next: `Buy and ship by ${shipByDate(circle.revealDate, circle.shipByDays)}.` };
   if (!me.shippedAt) return { done: 4, next: `Bought. Ship it by ${shipByDate(circle.revealDate, circle.shipByDays)}, then tick shipped.` };
+  if (!me.proofAt) return { done: 4, next: 'Shipped. Add a photo of the receipt so the organizer knows it’s on its way.' };
   return { done: 4, next: `Shipped. All set. Reveal on ${mediumDate(circle.revealDate)}.` };
 }
 

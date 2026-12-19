@@ -1446,3 +1446,155 @@ input[type='date'].input {
     bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
+
+.ship-advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--step--1);
+  color: var(--muted-night, var(--ink-muted));
+}
+
+.ship-advice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ship-form__details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.proof {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--paper-line);
+}
+
+.proof__img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: var(--radius);
+  border: 1px solid var(--paper-line);
+  object-fit: contain;
+  background: var(--paper-2);
+}
+
+.proof__img--large {
+  max-height: 70vh;
+  margin: 0 auto;
+}
+
+.proof__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gifts__row {
+  grid-template-columns: auto minmax(64px, 1fr) auto auto auto;
+  column-gap: 10px;
+}
+
+.gifts__row .gifts__tick {
+  min-width: 0;
+}
+
+.ship-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ship-log__row {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--paper-line);
+}
+
+.ship-log__row:first-child {
+  border-top: none;
+}
+
+.ship-log__who {
+  font-weight: 650;
+}
+
+.guide {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.guide__step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.guide__num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: var(--step--1);
+}
+
+.guide__title {
+  display: block;
+  font-weight: 700;
+}
+
+.guide__text {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.guide__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--space-3);
+}
+
+.guide-nudge {
+  padding-right: 14px;
+}
+
+.guide-nudge .tip__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-nudge__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.signin__guide {
+  margin: var(--space-3) auto 0;
+  text-align: center;
+  position: relative;
+}

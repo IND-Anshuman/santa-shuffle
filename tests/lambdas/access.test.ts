@@ -102,6 +102,18 @@ describe("access", () => {
       await ask("openEnvelope", nikhil, { circleId });
       await ask("santaView", nikhil, { circleId });
     });
+    await ask("setBought", nikhil, { circleId, bought: true });
+    await as("ship", async () => {
+      const posted = { circleId, shipped: true, courier: "dtdc", trackingId: "D1" };
+      await ask("setShipped", nikhil, posted);
+      await ask("saveProof", nikhil, { circleId, image: "/9j/4A==", type: "image/jpeg" });
+      await ask("shipmentProof", nikhil, { circleId, giverId: nikhil });
+      await ask("shipments", nikhil, { circleId });
+      await ask("setShipped", nikhil, { circleId, shipped: false });
+      await ask("setReceived", alok, { circleId, received: true });
+      await ask("remindShippers", ira, { circleId });
+    });
+    await ask("setBought", nikhil, { circleId, bought: false });
     await as("heal", async () => {
       await ask("previewHeal", ira, { circleId, leavingId: dev });
       await ask("confirmHeal", ira, { circleId, leavingId: dev });
@@ -118,6 +130,7 @@ describe("access", () => {
     await steps.healStep({ circleId, version: 6 });
     await amend("Circle", { id: circleId }, { busyUntil: 1, revealDate: "2020-01-01" });
     await as("reveal", () => ask("revealPairings", nikhil, { circleId }));
+    await as("ship", () => ask("shipments", ira, { circleId }));
 
     const failing = await gather([ira, nikhil, dev, alok, leela]);
     await ask("setVetoes", dev, { circleId: failing.circleId, vetoedIds: [ira] });

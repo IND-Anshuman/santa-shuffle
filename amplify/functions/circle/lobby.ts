@@ -31,11 +31,18 @@ export async function lobby({ circleId }: { circleId: string }, caller: string):
     },
     members: [...members]
       .sort((left, right) => left.joinedAt.localeCompare(right.joinedAt))
-      .map(({ userId, name, city, leavingAt }) => ({
+      .map(({ userId, name, city, leavingAt, shippedAt, proofAt, receivedAt }) => ({
         id: userId,
         name,
         city,
-        ...(isOrganizer || userId === caller ? { leaving: Boolean(leavingAt) } : {}),
+        ...(isOrganizer || userId === caller
+          ? {
+              leaving: Boolean(leavingAt),
+              shipped: Boolean(shippedAt),
+              proof: Boolean(proofAt),
+              received: Boolean(receivedAt),
+            }
+          : {}),
       })),
     counts: { members: members.length, fewest: FEWEST_TO_DRAW, most: MOST_MEMBERS },
     rules: rules
@@ -47,6 +54,8 @@ export async function lobby({ circleId }: { circleId: string }, caller: string):
       takingPart: Boolean(me),
       leaving: Boolean(me?.leavingAt),
       bought: Boolean(me?.boughtAt),
+      shipped: Boolean(me?.shippedAt),
+      received: Boolean(me?.receivedAt),
     },
     revealOpen:
       ["drawn", "revealed"].includes(circle.status) &&

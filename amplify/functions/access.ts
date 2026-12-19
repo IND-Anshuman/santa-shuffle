@@ -7,6 +7,7 @@ export type Setting =
   | "RECEIPT_TABLE"
   | "WISHLIST_TABLE"
   | "NOTICE_TABLE"
+  | "PROOF_TABLE"
   | "PAIRING_KEY_ID"
   | "VETO_KEY_ID"
   | "DRAW_SM_ARN"
@@ -115,6 +116,14 @@ export const access = {
     NOTICE_TABLE: ["PutItem"],
     PAIRING_KEY_ID: ["Decrypt"],
     VETO_KEY_ID: ["Decrypt"],
+  },
+  ship: {
+    CIRCLE_TABLE: ["GetItem"],
+    MEMBER_TABLE: ["Query", "UpdateItem"],
+    SEALED_TABLE: ["Query"],
+    PROOF_TABLE: ["GetItem", "PutItem", "DeleteItem"],
+    NOTICE_TABLE: ["PutItem"],
+    PAIRING_KEY_ID: ["Encrypt", "Decrypt"],
   },
 } satisfies Record<string, Partial<Record<Setting, Action[]>>>;
 

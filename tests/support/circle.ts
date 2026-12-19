@@ -15,6 +15,7 @@ import { handler as drawHandler } from "../../amplify/functions/draw/handler";
 import { handler as healHandler } from "../../amplify/functions/heal/handler";
 import { handler as openHandler } from "../../amplify/functions/open/handler";
 import { handler as revealHandler } from "../../amplify/functions/reveal/handler";
+import { handler as shipHandler } from "../../amplify/functions/ship/handler";
 import { handler as vetoesHandler } from "../../amplify/functions/vetoes/handler";
 import type {
   BoughtLock,
@@ -25,9 +26,15 @@ import type {
   LeftCircle,
   Lobby,
   OpenedEnvelope,
+  ReceivedLock,
   Reveal,
   SantaView,
+  SavedProof,
   SavedVetoes,
+  SentReminders,
+  ShipmentProof,
+  Shipments,
+  ShippedLock,
   StartedDraw,
   StartedHeal,
 } from "../../shared/api";
@@ -47,6 +54,12 @@ interface Answers {
   previewHeal: HealMeter;
   confirmHeal: StartedHeal;
   revealPairings: Reveal;
+  setShipped: ShippedLock;
+  saveProof: SavedProof;
+  setReceived: ReceivedLock;
+  shipments: Shipments;
+  shipmentProof: ShipmentProof;
+  remindShippers: SentReminders;
 }
 
 type Field = keyof Answers;
@@ -66,6 +79,12 @@ const HANDLERS = {
   previewHeal: healHandler,
   confirmHeal: healHandler,
   revealPairings: revealHandler,
+  setShipped: shipHandler,
+  saveProof: shipHandler,
+  setReceived: shipHandler,
+  shipments: shipHandler,
+  shipmentProof: shipHandler,
+  remindShippers: shipHandler,
 };
 
 const KEYS: Record<Table, string[]> = {
@@ -77,6 +96,7 @@ const KEYS: Record<Table, string[]> = {
   Receipt: ["circleId", "version"],
   Wishlist: ["circleId", "owner"],
   Notice: ["id"],
+  Proof: ["circleId", "giverId"],
 };
 
 const SETTINGS: Record<Table, string> = {
@@ -88,6 +108,7 @@ const SETTINGS: Record<Table, string> = {
   Receipt: "RECEIPT_TABLE",
   Wishlist: "WISHLIST_TABLE",
   Notice: "NOTICE_TABLE",
+  Proof: "PROOF_TABLE",
 };
 
 const NAMES = ["Ira", "Nikhil", "Dev", "Alok", "Leela", "Omkar", "Kavya", "Tara", "Jai"];

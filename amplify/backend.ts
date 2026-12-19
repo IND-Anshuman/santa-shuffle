@@ -34,6 +34,7 @@ import { startDraw } from "./functions/draw/resource";
 import { open } from "./functions/open/resource";
 import { heal } from "./functions/heal/resource";
 import { reveal } from "./functions/reveal/resource";
+import { ship } from "./functions/ship/resource";
 import { validate, solveAndSeal, publishReceipt, notify, explain, release } from "./functions/draw-steps/resource";
 import { healStep } from "./functions/heal-step/resource";
 import { access, type Action, type FunctionName, type Setting } from "./functions/access";
@@ -49,6 +50,7 @@ const backend = defineBackend({
   open,
   heal,
   reveal,
+  ship,
   validate,
   solveAndSeal,
   publishReceipt,
@@ -92,6 +94,7 @@ const tableFor: Record<string, dynamodb.ITable> = {
   RECEIPT_TABLE: model("Receipt"),
   WISHLIST_TABLE: model("Wishlist"),
   NOTICE_TABLE: model("Notice"),
+  PROOF_TABLE: sealed.proofTable,
 };
 const keyFor: Record<string, { cmk: kms.Key; purpose: string }> = {
   PAIRING_KEY_ID: { cmk: sealed.pairingKey, purpose: "pairing" },
@@ -115,6 +118,7 @@ const lambdaFor: Record<FunctionName, lambda.Function> = {
   heal: L(backend.heal),
   healStep: L(backend.healStep),
   reveal: L(backend.reveal),
+  ship: L(backend.ship),
 };
 
 /**

@@ -11,7 +11,7 @@ import { buildReceipt, verifyReveal, type Pairing, type VerifyOutput } from './r
 import { planHeal, solve, type Allowed, type HealPlan } from './draw';
 import { shipDaysFor, firstName, todayIso } from './format';
 import { uid } from './rng';
-import type { Shipment } from './shipping';
+import type { Photo, Shipment, ShipmentView } from './shipping';
 import {
   ME,
   seedCircles,
@@ -55,6 +55,7 @@ export interface State {
   drawStep: Record<CircleId, number>;
   forceReveal: Record<CircleId, boolean>;
   tampered: Record<CircleId, boolean>;
+  proofs: Record<string, string>;
   // ----- live backend only -----
   /** False until the saved session has been checked. */
   ready: boolean;
@@ -96,6 +97,7 @@ function fresh(): State {
     mineLoaded: {},
     wishlistSaved: {},
     seen: {},
+    proofs: {},
   };
   if (LIVE) {
     return {
@@ -404,9 +406,10 @@ export async function markBought(circleId: string, bought: boolean) {
   patchCircle(circleId, (c) => ({
     ...c,
     members: c.members.map((m) =>
-      m.id === me ? { ...m, boughtAt: bought ? now() : undefined, ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined }) } : m,
+      m.id === me ? { ...m, boughtAt: bought ? now() : undefined, ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined, proofAt: undefined }) } : m,
     ),
   }));
+  if (!bought) dropProof(circleId, me);
 }
 
 export async function markShipped(circleId: string, shipped: boolean, details?: Shipment) {
@@ -416,10 +419,74 @@ export async function markShipped(circleId: string, shipped: boolean, details?: 
     ...c,
     members: c.members.map((m) => {
       if (m.id !== me || !m.boughtAt) return m;
-      if (!shipped) return { ...m, shippedAt: undefined, courier: undefined, trackingId: undefined };
+      if (!shipped) return { ...m, shippedAt: undefined, courier: undefined, trackingId: undefined, proofAt: undefined };
       return { ...m, shippedAt: m.shippedAt ?? now(), courier: details?.courier, trackingId: details?.trackingId };
     }),
   }));
+  if (!shipped) dropProof(circleId, me);
+}
+
+function dropProof(circleId: CircleId, giverId: UserId) {
+  set((s) => {
+    const proofs = { ...s.proofs };
+    delete proofs[k(circleId, giverId)];
+    return { proofs };
+  });
+}
+
+export async function saveProof(circleId: string, photo: Photo | null) {
+  if (LIVE) return live.saveProof(circleId, photo);
+  const me = state.meId!;
+  const mine = state.circles.find((c) => c.id === circleId)?.members.find((m) => m.id === me);
+  if (!mine?.shippedAt) throw new Error('not_shipped');
+  patchCircle(circleId, (c) => ({
+    ...c,
+    members: c.members.map((m) => (m.id === me ? { ...m, proofAt: photo ? now() : undefined } : m)),
+  }));
+  if (!photo) return dropProof(circleId, me);
+  set((s) => ({ proofs: { ...s.proofs, [k(circleId, me)]: `data:${photo.type};base64,${photo.image}` } }));
+}
+
+export async function loadProof(circleId: string, giverId: string): Promise<string> {
+  if (LIVE) return live.loadProof(circleId, giverId);
+  const found = state.proofs[k(circleId, giverId)];
+  if (!found) throw new Error('not_shipped');
+  return found;
+}
+
+export async function loadShipments(circleId: string): Promise<ShipmentView[]> {
+  if (LIVE) return live.loadShipments(circleId);
+  const c = state.circles.find((x) => x.id === circleId);
+  if (!c) return [];
+  const me = state.meId!;
+  const open = isRevealOpen(c);
+  const toWhom = (giver: UserId) => state.sealed[circleId]?.[giver]?.recipientId;
+  return activeMembers(c)
+    .filter((m) => m.shippedAt)
+    .filter((m) => m.id === me || (open && (c.organizerId === me || toWhom(m.id) === me)))
+    .map((m) => ({
+      giverId: m.id,
+      recipientId: open ? toWhom(m.id) : undefined,
+      shippedAt: m.shippedAt!,
+      courier: m.courier,
+      trackingId: m.trackingId,
+      proofAt: m.proofAt,
+    }));
+}
+
+export async function remindShippers(circleId: string): Promise<number> {
+  if (LIVE) return live.remindShippers(circleId);
+  const c = state.circles.find((x) => x.id === circleId)!;
+  const waiting = activeMembers(c).filter((m) => !m.shippedAt);
+  set((s) => ({
+    notices: [
+      ...waiting.map((m) =>
+        notice(m.id, circleId, 'ship-reminder', `${c.name}: your gift isn’t marked as posted yet. Send it soon so it arrives before reveal night.`),
+      ),
+      ...s.notices,
+    ],
+  }));
+  return waiting.length;
 }
 
 /** I have my gift. This is about the gift I received, so it never says who sent it. */
@@ -521,7 +588,7 @@ export async function confirmHeal(circleId: string, plan: HealPlan) {
       m.id === p.userId
         ? { ...m, leftAt: now() }
         : plan.changed.includes(m.id)
-          ? { ...m, boughtAt: undefined, shippedAt: undefined, courier: undefined, trackingId: undefined }
+          ? { ...m, boughtAt: undefined, shippedAt: undefined, courier: undefined, trackingId: undefined, proofAt: undefined }
           : m,
     ),
   };

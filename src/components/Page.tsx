@@ -7,6 +7,7 @@ import { Holly } from './postal';
 import { NoticesSheet } from './NoticesSheet';
 import { Backdrop } from './Scenery';
 import { DemoSheet } from './DemoSheet';
+import { GuideButton } from './Guide';
 
 export function Page({
   title,
@@ -50,6 +51,7 @@ export function Page({
           )}
           {title && <p className="topbar__title">{title}</p>}
           <div className="topbar__tools">
+            <GuideButton />
             {!LIVE && (
               <button className="icon-btn icon-btn--demo" onClick={() => setShowDemo(true)} aria-label="Demo controls">
                 <FlaskConical size={19} aria-hidden />

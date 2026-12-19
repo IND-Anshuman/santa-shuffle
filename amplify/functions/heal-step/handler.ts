@@ -9,6 +9,7 @@ import {
   remove,
   sealPairing,
   settle,
+  SHIPPING,
   task,
   transact,
   update,
@@ -74,7 +75,7 @@ export const handler = task("heal.reseal", ({ circleId, version }) =>
       update(
         "Member",
         { circleId, userId: leavingId },
-        { set: { leftAt: new Date().toISOString() }, drop: ["leavingAt", "boughtAt"] },
+        { set: { leftAt: new Date().toISOString() }, drop: ["leavingAt", "boughtAt", ...SHIPPING] },
       ),
       ...changed.map((giver) =>
         update(
@@ -82,7 +83,7 @@ export const handler = task("heal.reseal", ({ circleId, version }) =>
           { circleId, userId: giver },
           {
             set: { resealed: version },
-            drop: ["boughtAt"],
+            drop: ["boughtAt", ...SHIPPING],
             when: mayHaveBought(giver)
               ? "attribute_exists(#userId)"
               : "attribute_exists(#userId) AND attribute_not_exists(#boughtAt)",

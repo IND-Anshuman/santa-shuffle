@@ -300,6 +300,8 @@ describe("leaveCircle", () => {
       takingPart: false,
       leaving: false,
       bought: false,
+      shipped: false,
+      received: false,
     });
     expect(lobby.members.map(({ id }) => id)).toEqual([dev]);
   });

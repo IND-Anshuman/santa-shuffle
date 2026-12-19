@@ -12,7 +12,7 @@ import type { Lobby, SantaView, WishlistItem } from '../../shared/api';
 import type { HealPlan } from './draw';
 import type { CheckResult } from './receipt';
 import { uid } from './rng';
-import type { Shipment } from './shipping';
+import type { Photo, Shipment, ShipmentView } from './shipping';
 import type { Circle, HealMode, Member, Notice, NoticeKind, PairRule, RuleLabel, Wishlist } from './types';
 
 const k = (circleId: string, userId: string) => `${circleId}:${userId}`;
@@ -85,12 +85,8 @@ function daysBetween(from: string, to: string) {
   return Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS));
 }
 
-function localShip(circleId: string, bought: boolean): Pick<Member, 'shippedAt' | 'courier' | 'trackingId' | 'receivedAt'> {
-  const mine = shipMap()[`${circleId}:${getState().meId}`] ?? {};
-  return bought
-    ? { shippedAt: mine.shippedAt, courier: mine.courier, trackingId: mine.trackingId, receivedAt: mine.receivedAt }
-    : { receivedAt: mine.receivedAt };
-}
+const since = (on: boolean | undefined, old: string | undefined) =>
+  on ? (old ?? new Date().toISOString()) : undefined;
 
 export function applyLobby(l: Lobby) {
   const id = l.circle.id;
@@ -105,7 +101,11 @@ export function applyLobby(l: Lobby) {
       city: m.city,
       joinedAt: old?.joinedAt ?? '',
       boughtAt: bought ? (old?.boughtAt ?? new Date().toISOString()) : undefined,
-      ...(m.id === s.meId ? localShip(id, bought) : {}),
+      shippedAt: since(m.shipped, old?.shippedAt),
+      courier: m.shipped ? old?.courier : undefined,
+      trackingId: m.shipped ? old?.trackingId : undefined,
+      proofAt: since(m.proof, old?.proofAt),
+      receivedAt: since(m.received, old?.receivedAt),
     };
   });
   const rules: PairRule[] = l.rules.map(({ a, b }) => {
@@ -153,7 +153,7 @@ async function deepen(id: string) {
   if (!c || !c.members.some((m) => m.id === s.meId)) return;
   const jobs: Promise<unknown>[] = [];
   if (!s.mineLoaded[id]) jobs.push(loadMine(id));
-  if (c.status === 'drawn') jobs.push(loadSanta(id));
+  if (c.status === 'drawn') jobs.push(loadSanta(id), loadShipments(id));
   await Promise.all(jobs.map((j) => j.catch(() => {})));
 }
 
@@ -210,6 +210,7 @@ const KINDS: Record<string, NoticeKind> = {
   draw_interrupted: 'draw-failed',
   veto_prompt: 'veto-relax',
   member_leaving: 'dropout',
+  ship_reminder: 'ship-reminder',
   heal_interrupted: 'dropout',
 };
 
@@ -365,95 +366,81 @@ export async function openEnvelope(id: string) {
 }
 
 export async function markBought(id: string, bought: boolean) {
-  const version = getState().sealed[id]?.[me()]?.version ?? null;
+  await resealedGuard(id, () => api.setBought(id, bought, version(id)));
+  patchMe(id, (m) => ({
+    ...m,
+    boughtAt: bought ? new Date().toISOString() : undefined,
+    ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined, proofAt: undefined }),
+  }));
+}
+
+const version = (id: string) => getState().sealed[id]?.[me()]?.version ?? null;
+
+function patchMe(id: string, change: (m: Member) => Member) {
+  const mine = me();
+  set((s) => ({
+    circles: s.circles.map((c) =>
+      c.id !== id ? c : { ...c, members: c.members.map((m) => (m.id === mine ? change(m) : m)) },
+    ),
+  }));
+}
+
+async function resealedGuard<T>(id: string, work: () => Promise<T>): Promise<T> {
   try {
-    await api.setBought(id, bought, version);
+    return await work();
   } catch (e) {
-    // My envelope was resealed: reload it, which shows it sealed again.
     if (e instanceof ApiError && e.code === 'envelope_changed') await loadSanta(id).catch(() => {});
     throw e;
   }
-  const mine = me();
-  set((s) => ({
-    circles: s.circles.map((c) =>
-      c.id !== id
-        ? c
-        : {
-            ...c,
-            members: c.members.map((m) =>
-              m.id === mine
-                ? {
-                    ...m,
-                    boughtAt: bought ? new Date().toISOString() : undefined,
-                    ...(bought ? {} : { shippedAt: undefined, courier: undefined, trackingId: undefined }),
-                  }
-                : m,
-            ),
-          },
-    ),
-  }));
-  if (!bought) writeShip(id, { receivedAt: readShip(id).receivedAt });
 }
 
-// The server has no shipped/received fields yet, so they live on this device only.
-const SHIP_KEY = 'santa-shuffle-shipping';
-interface LocalShip extends Shipment {
-  shippedAt?: string;
-  receivedAt?: string;
-}
-function shipMap(): Record<string, LocalShip> {
-  try {
-    return JSON.parse(localStorage.getItem(SHIP_KEY) ?? '{}') as Record<string, LocalShip>;
-  } catch {
-    return {};
-  }
-}
-function readShip(circleId: string): LocalShip {
-  return shipMap()[`${circleId}:${me()}`] ?? {};
-}
-function writeShip(circleId: string, next: LocalShip) {
-  const map = shipMap();
-  const key = `${circleId}:${me()}`;
-  if (Object.values(next).some(Boolean)) map[key] = next;
-  else delete map[key];
-  try {
-    localStorage.setItem(SHIP_KEY, JSON.stringify(map));
-  } catch {
-    /* private mode: it just won't survive a reload */
-  }
+export async function markShipped(id: string, shipped: boolean, details: Shipment = {}) {
+  await resealedGuard(id, () => api.setShipped(id, shipped, details, version(id)));
+  patchMe(id, (m) =>
+    shipped
+      ? { ...m, shippedAt: m.shippedAt ?? new Date().toISOString(), courier: details.courier, trackingId: details.trackingId }
+      : { ...m, shippedAt: undefined, courier: undefined, trackingId: undefined, proofAt: undefined },
+  );
 }
 
-export async function markShipped(id: string, shipped: boolean, details?: Shipment) {
-  const mine = me();
-  const prev = readShip(id);
-  const next: LocalShip = shipped
-    ? { ...prev, shippedAt: prev.shippedAt ?? new Date().toISOString(), courier: details?.courier, trackingId: details?.trackingId }
-    : { receivedAt: prev.receivedAt };
-  writeShip(id, next);
-  set((s) => ({
-    circles: s.circles.map((c) =>
-      c.id !== id
-        ? c
-        : {
-            ...c,
-            members: c.members.map((m) =>
-              m.id === mine && m.boughtAt
-                ? { ...m, shippedAt: next.shippedAt, courier: next.courier, trackingId: next.trackingId }
-                : m,
-            ),
-          },
-    ),
-  }));
+export async function saveProof(id: string, photo: Photo | null) {
+  await resealedGuard(id, () => api.saveProof(id, photo && { image: photo.image, type: photo.type }, version(id)));
+  patchMe(id, (m) => ({ ...m, proofAt: photo ? new Date().toISOString() : undefined }));
+}
+
+export async function loadProof(id: string, giverId: string): Promise<string> {
+  const { type, image } = await api.shipmentProof(id, giverId);
+  return `data:${type};base64,${image}`;
 }
 
 export async function markReceived(id: string, received: boolean) {
-  const mine = me();
-  const next: LocalShip = { ...readShip(id), receivedAt: received ? new Date().toISOString() : undefined };
-  writeShip(id, next);
-  set((s) => ({
-    circles: s.circles.map((c) =>
-      c.id !== id ? c : { ...c, members: c.members.map((m) => (m.id === mine ? { ...m, receivedAt: next.receivedAt } : m)) },
-    ),
+  await api.setReceived(id, received);
+  patchMe(id, (m) => ({ ...m, receivedAt: received ? (m.receivedAt ?? new Date().toISOString()) : undefined }));
+}
+
+export async function remindShippers(id: string): Promise<number> {
+  return (await api.remindShippers(id)).reminded;
+}
+
+export async function loadShipments(id: string): Promise<ShipmentView[]> {
+  const { shipments } = await api.shipments(id);
+  const mine = shipments.find((x) => x.giverId === me());
+  if (mine) {
+    patchMe(id, (m) => ({
+      ...m,
+      shippedAt: mine.shippedAt,
+      courier: mine.courier ?? undefined,
+      trackingId: mine.trackingId ?? undefined,
+      proofAt: mine.proofAt ?? undefined,
+    }));
+  }
+  return shipments.map((x) => ({
+    giverId: x.giverId,
+    recipientId: x.recipientId ?? undefined,
+    shippedAt: x.shippedAt,
+    courier: x.courier ?? undefined,
+    trackingId: x.trackingId ?? undefined,
+    proofAt: x.proofAt ?? undefined,
   }));
 }
 

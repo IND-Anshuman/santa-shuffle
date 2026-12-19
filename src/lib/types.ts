@@ -22,6 +22,7 @@ export interface Member {
   /** One of the ids in shipping.ts. Never shown to anyone but the Santa. */
   courier?: string;
   trackingId?: string;
+  proofAt?: string;
   /** The person this member is Santa for has their gift. Set by the recipient, about their own gift. */
   receivedAt?: string;
 }
@@ -86,7 +87,8 @@ export type NoticeKind =
   | 'dropout'
   | 'draw-failed'
   | 'veto-relax'
-  | 'joined';
+  | 'joined'
+  | 'ship-reminder';
 
 export interface Notice {
   id: string;

@@ -10,6 +10,7 @@ import { SkyScene } from '../components/christmas';
 import { Backdrop } from '../components/Scenery';
 import { Button, Field, TextInput } from '../components/ui';
 import { OtpInput } from '../components/bits';
+import { GuideButton } from '../components/Guide';
 
 export default function SignIn() {
   const location = useLocation();
@@ -130,6 +131,9 @@ export default function SignIn() {
         )}
         </motion.div>
         </AnimatePresence>
+      </div>
+      <div className="signin__guide">
+        <GuideButton className="link">New here? See how it works</GuideButton>
       </div>
     </div>
   );

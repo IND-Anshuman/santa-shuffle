@@ -7,7 +7,8 @@ import { ButtonLink, Card, SecretNote, Switch } from '../components/ui';
 import { Postmark, Stamp } from '../components/postal';
 import { SantaHat } from '../components/christmas';
 import { ShipBy } from '../components/bits';
-import { ShipmentForm } from '../components/Shipping';
+import { PostingAdvice, ShipmentForm } from '../components/Shipping';
+import { postingLead, routeAdvice } from '../lib/route';
 import { useToast } from '../components/Toast';
 import { useAttempt } from '../lib/useAttempt';
 import { NotInCircle, useCircle } from './useCircle';
@@ -24,6 +25,7 @@ export default function Santa() {
   if (!recipient || !opened) return <Navigate to={`/c/${circle.id}`} replace />;
 
   const name = firstName(recipient.name);
+  const lead = postingLead(routeAdvice(me.city, recipient.city), circle.shipByDays);
 
   return (
     <Page back={`/c/${circle.id}`} title={circle.name}>
@@ -47,14 +49,15 @@ export default function Santa() {
         </div>
         <div>
           <dt>Ship by</dt>
-          <dd>{shipByDate(circle.revealDate, circle.shipByDays)}</dd>
+          <dd>{shipByDate(circle.revealDate, lead)}</dd>
         </div>
         <div>
           <dt>Reveal</dt>
           <dd>{mediumDate(circle.revealDate)}</dd>
         </div>
       </dl>
-      <ShipBy revealIso={circle.revealDate} days={circle.shipByDays} bought={!!me.boughtAt} />
+      <ShipBy revealIso={circle.revealDate} days={lead} bought={!!me.boughtAt} />
+      <PostingAdvice circle={circle} from={me.city} to={recipient.city} />
 
       <Card>
         <h2 className="card__title">{name}’s wishlist</h2>
@@ -119,7 +122,7 @@ export default function Santa() {
           label="I’ve shipped it"
           hint={
             me.boughtAt
-              ? `Posted it, or handed it to a courier, addressed to ${name}.`
+              ? `Posted it, or handed it to a courier, addressed to ${name}. Then add how it’s travelling and a receipt photo.`
               : 'Tick “I’ve bought it” first.'
           }
         />

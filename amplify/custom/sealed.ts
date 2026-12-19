@@ -32,6 +32,7 @@ export interface SealedData {
   publicRuleTable: dynamodb.Table;
   vetoTable: dynamodb.Table;
   sealedTable: dynamodb.Table;
+  proofTable: dynamodb.Table;
 }
 
 /**
@@ -69,5 +70,6 @@ export function createSealedData(scope: Construct): SealedData {
     publicRuleTable: table("PublicRuleTable", "ruleId"),
     vetoTable: table("VetoTable", "userId"),
     sealedTable: table("SealedTable", "giverId"),
+    proofTable: table("ProofTable", "giverId"),
   };
 }

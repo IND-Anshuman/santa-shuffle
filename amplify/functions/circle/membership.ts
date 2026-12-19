@@ -16,6 +16,7 @@ import {
   remove,
   rowsOf,
   settle,
+  SHIPPING,
   transact,
   update,
   type CircleRow,
@@ -152,7 +153,7 @@ export function setBought(
           { circleId, userId: caller },
           {
             set: { boughtAt: bought ? new Date().toISOString() : undefined },
-            drop: bought ? [] : ["boughtAt"],
+            drop: bought ? [] : ["boughtAt", ...SHIPPING],
             when: "attribute_exists(#userId) AND attribute_not_exists(#leftAt) AND (attribute_not_exists(#resealed) OR #resealed <= :seen)",
             values: { seen },
           },
