@@ -1,0 +1,59 @@
+name: deploy-backend
+
+# Deploys the Amplify Gen 2 backend (KMS, DynamoDB, Step Functions, Lambdas)
+# standalone, then commits amplify_outputs.json so the hosted frontend rebuilds
+# wired to the real backend.
+#
+# The hosting app lives on the new `amplifygen3` service, which identifies apps
+# by name (no classic `d...` app ID) and does NOT deploy the backend itself — it
+# only serves the frontend and reads amplify_outputs.json. So the backend is
+# deployed here with `ampx sandbox --once`, which needs no app ID and
+# auto-bootstraps CDK on first run.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'amplify_outputs.json'   # the bot's own outputs commit must not re-trigger this
+  workflow_dispatch:             # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write                # to push amplify_outputs.json back to main
+
+concurrency:
+  group: deploy-backend-main
+  cancel-in-progress: false      # never cancel a deploy mid-flight
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
+
+      - name: Deploy backend
+        run: npx ampx sandbox --once --identifier prod
+
+      - name: Commit outputs if changed
+        run: |
+          if git diff --quiet -- amplify_outputs.json; then
+            echo "amplify_outputs.json unchanged — nothing to commit"
+          else
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add amplify_outputs.json
+            git commit -m "chore: update amplify_outputs.json [skip ci]"
+            git push
+          fi
