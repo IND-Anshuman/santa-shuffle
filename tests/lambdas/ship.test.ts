@@ -7,13 +7,11 @@ import {
   cloud,
   dev,
   drawn,
-  everyone,
   ira,
   kavya,
   leela,
   nikhil,
   noticesFor,
-  omkar,
   recipientsIn,
   rowIn,
   rowsIn,
@@ -336,13 +334,13 @@ describe("repairs", () => {
   });
 
   it("leaves a santa's posting alone when their person stays", async () => {
-    const { circleId, recipients } = await bought(everyone);
-    const keeper = everyone.find(
-      (member) => member !== omkar && recipients.get(member) !== omkar && santaOf(recipients, member) !== omkar,
+    const { circleId, recipients } = await bought(five);
+    const keeper = five.find(
+      (member) => member !== leela && recipients.get(member) !== leela && santaOf(recipients, member) !== leela,
     ) as string;
     await ask("setShipped", keeper, { circleId, shipped: true, courier: "dtdc" });
-    await ask("leaveCircle", omkar, { circleId });
-    await ask("confirmHeal", ira, { circleId, leavingId: omkar });
+    await ask("leaveCircle", leela, { circleId });
+    await ask("confirmHeal", ira, { circleId, leavingId: leela });
     expect((await ask("lobby", keeper, { circleId })).me).toMatchObject({ shipped: true });
   });
 });
