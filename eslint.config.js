@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', '.amplify', 'amplify_outputs.json', 'node_modules'] },
+  { ignores: ['dist', 'coverage', '.amplify', 'amplify_outputs.json', 'node_modules', 'video'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

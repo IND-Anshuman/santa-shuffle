@@ -15,3 +15,12 @@ coverage/
 
 # stray compiled output from a bare `tsc` run over amplify/ (sources are all .ts)
 amplify/**/*.js
+
+video/manim/.venv
+video/manim/media
+video/manim/fonts
+video/manim/__pycache__
+video/remotion/out
+video/remotion/public/fonts
+video/remotion/public/manim
+video/remotion/public/ui

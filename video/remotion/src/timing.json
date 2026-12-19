@@ -1,0 +1,1249 @@
+{
+  "fps": 30,
+  "scenes": [
+    {
+      "seconds": 12,
+      "lines": [
+        {
+          "text": "Secret Santa is simple, until you do it online.",
+          "at": 0.8,
+          "file": "vo-0-0.mp3",
+          "seconds": 3.432,
+          "words": [
+            [
+              0.1,
+              "Secret"
+            ],
+            [
+              0.582,
+              "Santa"
+            ],
+            [
+              0.959,
+              "is"
+            ],
+            [
+              1.077,
+              "simple"
+            ],
+            [
+              1.832,
+              "until"
+            ],
+            [
+              2.131,
+              "you"
+            ],
+            [
+              2.235,
+              "do"
+            ],
+            [
+              2.431,
+              "it"
+            ],
+            [
+              2.509,
+              "online"
+            ]
+          ],
+          "said": "Secret Santa is simple, until you do it online."
+        },
+        {
+          "text": "Whoever runs the draw can see every pairing.",
+          "at": 4.8,
+          "file": "vo-0-1.mp3",
+          "seconds": 2.952,
+          "words": [
+            [
+              0.1,
+              "Whoever"
+            ],
+            [
+              0.582,
+              "runs"
+            ],
+            [
+              0.816,
+              "the"
+            ],
+            [
+              0.92,
+              "draw"
+            ],
+            [
+              1.298,
+              "can"
+            ],
+            [
+              1.532,
+              "see"
+            ],
+            [
+              1.832,
+              "every"
+            ],
+            [
+              2.079,
+              "pairing"
+            ]
+          ],
+          "said": "Whoever runs the draw can see every pairing."
+        },
+        {
+          "text": "Santa Shuffle fixes that.",
+          "at": 9.0,
+          "file": "vo-0-2.mp3",
+          "seconds": 1.992,
+          "words": [
+            [
+              0.1,
+              "Santa"
+            ],
+            [
+              0.491,
+              "Shuffle"
+            ],
+            [
+              0.894,
+              "fixes"
+            ],
+            [
+              1.311,
+              "that"
+            ]
+          ],
+          "said": "Santa Shuffle fixes that."
+        }
+      ]
+    },
+    {
+      "seconds": 23,
+      "lines": [
+        {
+          "text": "You make a circle, friends join from anywhere, and one tap draws and seals the result.",
+          "at": 2.0,
+          "file": "vo-1-0.mp3",
+          "seconds": 5.448,
+          "words": [
+            [
+              0.1,
+              "You"
+            ],
+            [
+              0.282,
+              "make"
+            ],
+            [
+              0.478,
+              "a"
+            ],
+            [
+              0.543,
+              "circle"
+            ],
+            [
+              1.337,
+              "friends"
+            ],
+            [
+              1.636,
+              "join"
+            ],
+            [
+              1.923,
+              "from"
+            ],
+            [
+              2.17,
+              "anywhere"
+            ],
+            [
+              3.03,
+              "and"
+            ],
+            [
+              3.147,
+              "one"
+            ],
+            [
+              3.342,
+              "tap"
+            ],
+            [
+              3.603,
+              "draws"
+            ],
+            [
+              4.045,
+              "and"
+            ],
+            [
+              4.176,
+              "seals"
+            ],
+            [
+              4.527,
+              "the"
+            ],
+            [
+              4.618,
+              "result"
+            ]
+          ],
+          "said": "You make a circle, friends join from anywhere, and one tap draws and seals the result."
+        },
+        {
+          "text": "Each person opens one envelope, and only they can read it.",
+          "at": 13.5,
+          "file": "vo-1-1.mp3",
+          "seconds": 3.6,
+          "words": [
+            [
+              0.1,
+              "Each"
+            ],
+            [
+              0.4,
+              "person"
+            ],
+            [
+              0.816,
+              "opens"
+            ],
+            [
+              1.142,
+              "one"
+            ],
+            [
+              1.337,
+              "envelope"
+            ],
+            [
+              2.17,
+              "and"
+            ],
+            [
+              2.301,
+              "only"
+            ],
+            [
+              2.522,
+              "they"
+            ],
+            [
+              2.639,
+              "can"
+            ],
+            [
+              2.821,
+              "read"
+            ],
+            [
+              3.069,
+              "it"
+            ]
+          ],
+          "said": "Each person opens one envelope, and only they can read it."
+        }
+      ]
+    },
+    {
+      "seconds": 35,
+      "lines": [
+        {
+          "text": "Here's the trick.",
+          "at": 1.0,
+          "file": "vo-2-0.mp3",
+          "seconds": 1.872,
+          "words": [
+            [
+              0.1,
+              "Here's"
+            ],
+            [
+              0.4,
+              "the"
+            ],
+            [
+              0.491,
+              "trick"
+            ]
+          ],
+          "said": "Here's the trick."
+        },
+        {
+          "text": "Every pairing is encrypted with AWS KMS, under an encryption context tied to that exact person.",
+          "at": 4.0,
+          "file": "vo-2-1.mp3",
+          "seconds": 6.864,
+          "words": [
+            [
+              0.1,
+              "Every"
+            ],
+            [
+              0.465,
+              "pairing"
+            ],
+            [
+              0.933,
+              "is"
+            ],
+            [
+              1.077,
+              "encrypted"
+            ],
+            [
+              1.623,
+              "with"
+            ],
+            [
+              1.871,
+              "AWS"
+            ],
+            [
+              2.626,
+              "KMS"
+            ],
+            [
+              3.564,
+              "under"
+            ],
+            [
+              3.811,
+              "an"
+            ],
+            [
+              3.902,
+              "encryption"
+            ],
+            [
+              4.475,
+              "context"
+            ],
+            [
+              5.061,
+              "tied"
+            ],
+            [
+              5.412,
+              "to"
+            ],
+            [
+              5.517,
+              "that"
+            ],
+            [
+              5.673,
+              "exact"
+            ],
+            [
+              6.064,
+              "person"
+            ]
+          ],
+          "said": "Every pairing is encrypted with AWS KMS, under an encryption context tied to that exact person."
+        },
+        {
+          "text": "KMS only decrypts when the context matches.",
+          "at": 15.0,
+          "file": "vo-2-2.mp3",
+          "seconds": 3.384,
+          "words": [
+            [
+              0.1,
+              "KMS"
+            ],
+            [
+              0.777,
+              "only"
+            ],
+            [
+              1.09,
+              "decrypts"
+            ],
+            [
+              1.649,
+              "when"
+            ],
+            [
+              1.754,
+              "the"
+            ],
+            [
+              1.845,
+              "context"
+            ],
+            [
+              2.418,
+              "matches"
+            ]
+          ],
+          "said": "KMS only decrypts when the context matches."
+        },
+        {
+          "text": "So even a server tricked into reading the wrong row gets ciphertext it can't open.",
+          "at": 22.0,
+          "file": "vo-2-3.mp3",
+          "seconds": 4.704,
+          "words": [
+            [
+              0.1,
+              "So"
+            ],
+            [
+              0.412,
+              "even"
+            ],
+            [
+              0.647,
+              "a"
+            ],
+            [
+              0.712,
+              "server"
+            ],
+            [
+              1.129,
+              "tricked"
+            ],
+            [
+              1.441,
+              "into"
+            ],
+            [
+              1.636,
+              "reading"
+            ],
+            [
+              1.962,
+              "the"
+            ],
+            [
+              2.079,
+              "wrong"
+            ],
+            [
+              2.483,
+              "row"
+            ],
+            [
+              2.73,
+              "gets"
+            ],
+            [
+              2.978,
+              "ciphertext"
+            ],
+            [
+              3.655,
+              "it"
+            ],
+            [
+              3.746,
+              "can't"
+            ],
+            [
+              3.993,
+              "open"
+            ]
+          ],
+          "said": "So even a server tricked into reading the wrong row gets ciphertext it can't open."
+        }
+      ]
+    },
+    {
+      "seconds": 25,
+      "lines": [
+        {
+          "text": "The draw runs as a Step Functions workflow.",
+          "at": 1.0,
+          "file": "vo-3-0.mp3",
+          "seconds": 2.976,
+          "words": [
+            [
+              0.1,
+              "The"
+            ],
+            [
+              0.295,
+              "draw"
+            ],
+            [
+              0.634,
+              "runs"
+            ],
+            [
+              0.972,
+              "as"
+            ],
+            [
+              1.103,
+              "a"
+            ],
+            [
+              1.168,
+              "Step"
+            ],
+            [
+              1.506,
+              "Functions"
+            ],
+            [
+              2.014,
+              "workflow"
+            ]
+          ],
+          "said": "The draw runs as a Step Functions workflow."
+        },
+        {
+          "text": "The twist: no step ever carries a name.",
+          "at": 5.0,
+          "file": "vo-3-1.mp3",
+          "seconds": 2.76,
+          "words": [
+            [
+              0.1,
+              "The"
+            ],
+            [
+              0.308,
+              "twist"
+            ],
+            [
+              0.959,
+              "no"
+            ],
+            [
+              1.116,
+              "step"
+            ],
+            [
+              1.454,
+              "ever"
+            ],
+            [
+              1.623,
+              "carries"
+            ],
+            [
+              1.988,
+              "a"
+            ],
+            [
+              2.04,
+              "name"
+            ]
+          ],
+          "said": "The twist: no step ever carries a name."
+        },
+        {
+          "text": "State passes only a circle id and a version.",
+          "at": 9.0,
+          "file": "vo-3-2.mp3",
+          "seconds": 3.36,
+          "words": [
+            [
+              0.1,
+              "State"
+            ],
+            [
+              0.517,
+              "passes"
+            ],
+            [
+              1.011,
+              "only"
+            ],
+            [
+              1.298,
+              "a"
+            ],
+            [
+              1.389,
+              "circle"
+            ],
+            [
+              1.845,
+              "id"
+            ],
+            [
+              2.327,
+              "and"
+            ],
+            [
+              2.457,
+              "a"
+            ],
+            [
+              2.522,
+              "version"
+            ]
+          ],
+          "said": "State passes only a circle id and a version."
+        },
+        {
+          "text": "The plaintext never leaves the function that sealed it.",
+          "at": 15.0,
+          "file": "vo-3-3.mp3",
+          "seconds": 3.096,
+          "words": [
+            [
+              0.1,
+              "The"
+            ],
+            [
+              0.282,
+              "plaintext"
+            ],
+            [
+              0.881,
+              "never"
+            ],
+            [
+              1.22,
+              "leaves"
+            ],
+            [
+              1.506,
+              "the"
+            ],
+            [
+              1.61,
+              "function"
+            ],
+            [
+              2.066,
+              "that"
+            ],
+            [
+              2.196,
+              "sealed"
+            ],
+            [
+              2.574,
+              "it"
+            ]
+          ],
+          "said": "The plaintext never leaves the function that sealed it."
+        }
+      ]
+    },
+    {
+      "seconds": 25,
+      "lines": [
+        {
+          "text": "Who gives to whom is a graph problem: a derangement.",
+          "at": 1.0,
+          "file": "vo-4-0.mp3",
+          "seconds": 3.432,
+          "words": [
+            [
+              0.1,
+              "Who"
+            ],
+            [
+              0.295,
+              "gives"
+            ],
+            [
+              0.53,
+              "to"
+            ],
+            [
+              0.634,
+              "whom"
+            ],
+            [
+              1.038,
+              "is"
+            ],
+            [
+              1.155,
+              "a"
+            ],
+            [
+              1.22,
+              "graph"
+            ],
+            [
+              1.545,
+              "problem"
+            ],
+            [
+              2.314,
+              "a"
+            ],
+            [
+              2.366,
+              "derangement"
+            ]
+          ],
+          "said": "Who gives to whom is a graph problem: a derangement."
+        },
+        {
+          "text": "Everyone gives to exactly one person, nobody to themselves, and vetoes and rules are honored.",
+          "at": 6.0,
+          "file": "vo-4-1.mp3",
+          "seconds": 5.904,
+          "words": [
+            [
+              0.1,
+              "Everyone"
+            ],
+            [
+              0.608,
+              "gives"
+            ],
+            [
+              0.868,
+              "to"
+            ],
+            [
+              0.972,
+              "exactly"
+            ],
+            [
+              1.558,
+              "one"
+            ],
+            [
+              1.845,
+              "person"
+            ],
+            [
+              2.717,
+              "nobody"
+            ],
+            [
+              3.056,
+              "to"
+            ],
+            [
+              3.16,
+              "themselves"
+            ],
+            [
+              3.993,
+              "and"
+            ],
+            [
+              4.097,
+              "vetoes"
+            ],
+            [
+              4.592,
+              "and"
+            ],
+            [
+              4.709,
+              "rules"
+            ],
+            [
+              5.048,
+              "are"
+            ],
+            [
+              5.178,
+              "honored"
+            ]
+          ],
+          "said": "Everyone gives to exactly one person, nobody to themselves, and vetoes and rules are honored."
+        },
+        {
+          "text": "The solver finds a valid assignment, shuffles it fairly, then seals it.",
+          "at": 14.5,
+          "file": "vo-4-2.mp3",
+          "seconds": 4.872,
+          "words": [
+            [
+              0.1,
+              "The"
+            ],
+            [
+              0.295,
+              "solver"
+            ],
+            [
+              0.699,
+              "finds"
+            ],
+            [
+              1.051,
+              "a"
+            ],
+            [
+              1.129,
+              "valid"
+            ],
+            [
+              1.506,
+              "assignment"
+            ],
+            [
+              2.405,
+              "shuffles"
+            ],
+            [
+              2.782,
+              "it"
+            ],
+            [
+              2.873,
+              "fairly"
+            ],
+            [
+              3.811,
+              "then"
+            ],
+            [
+              3.941,
+              "seals"
+            ],
+            [
+              4.332,
+              "it"
+            ]
+          ],
+          "said": "The solver finds a valid assignment, shuffles it fairly, then seals it."
+        }
+      ]
+    },
+    {
+      "seconds": 25,
+      "lines": [
+        {
+          "text": "The whole thing is serverless.",
+          "at": 1.0,
+          "file": "vo-5-0.mp3",
+          "seconds": 1.968,
+          "words": [
+            [
+              0.1,
+              "The"
+            ],
+            [
+              0.282,
+              "whole"
+            ],
+            [
+              0.569,
+              "thing"
+            ],
+            [
+              0.816,
+              "is"
+            ],
+            [
+              0.933,
+              "serverless"
+            ]
+          ],
+          "said": "The whole thing is serverless."
+        },
+        {
+          "text": "Cognito for auth, AppSync for the API, Lambda for logic, DynamoDB for sealed rows, KMS for the keys, Step Functions for the draw, with CloudWatch and X-Ray for observability.",
+          "at": 3.5,
+          "file": "vo-5-1.mp3",
+          "seconds": 12.744,
+          "words": [
+            [
+              0.1,
+              "Cognito"
+            ],
+            [
+              0.764,
+              "for"
+            ],
+            [
+              1.011,
+              "auth"
+            ],
+            [
+              1.663,
+              "AppSync"
+            ],
+            [
+              2.092,
+              "for"
+            ],
+            [
+              2.209,
+              "the"
+            ],
+            [
+              2.366,
+              "API"
+            ],
+            [
+              3.342,
+              "Lambda"
+            ],
+            [
+              3.681,
+              "for"
+            ],
+            [
+              3.837,
+              "logic"
+            ],
+            [
+              4.696,
+              "DynamoDB"
+            ],
+            [
+              5.452,
+              "for"
+            ],
+            [
+              5.621,
+              "sealed"
+            ],
+            [
+              6.011,
+              "rows"
+            ],
+            [
+              6.754,
+              "KMS"
+            ],
+            [
+              7.274,
+              "for"
+            ],
+            [
+              7.405,
+              "the"
+            ],
+            [
+              7.509,
+              "keys"
+            ],
+            [
+              8.342,
+              "Step"
+            ],
+            [
+              8.629,
+              "Functions"
+            ],
+            [
+              9.123,
+              "for"
+            ],
+            [
+              9.228,
+              "the"
+            ],
+            [
+              9.319,
+              "draw"
+            ],
+            [
+              9.983,
+              "with"
+            ],
+            [
+              10.126,
+              "CloudWatch"
+            ],
+            [
+              10.894,
+              "and"
+            ],
+            [
+              11.011,
+              "X-Ray"
+            ],
+            [
+              11.415,
+              "for"
+            ],
+            [
+              11.597,
+              "observability"
+            ]
+          ],
+          "said": "Cognito for auth, AppSync for the API, Lambda for logic, DynamoDB for sealed rows, KMS for the keys, Step Functions for the draw, with CloudWatch and X-Ray for observability."
+        }
+      ]
+    },
+    {
+      "seconds": 13,
+      "lines": [
+        {
+          "text": "It's all infrastructure as code, with 459 tests, and a CI/CD pipeline that deploys the backend on every push to main.",
+          "at": 1.0,
+          "file": "vo-6-0.mp3",
+          "seconds": 9.552,
+          "words": [
+            [
+              0.1,
+              "It's"
+            ],
+            [
+              0.334,
+              "all"
+            ],
+            [
+              0.569,
+              "infrastructure"
+            ],
+            [
+              1.324,
+              "as"
+            ],
+            [
+              1.48,
+              "code"
+            ],
+            [
+              2.222,
+              "with"
+            ],
+            [
+              2.392,
+              "459"
+            ],
+            [
+              3.707,
+              "tests"
+            ],
+            [
+              4.475,
+              "and"
+            ],
+            [
+              4.631,
+              "a"
+            ],
+            [
+              4.696,
+              "CI"
+            ],
+            [
+              5.126,
+              "/"
+            ],
+            [
+              5.569,
+              "CD"
+            ],
+            [
+              6.011,
+              "pipeline"
+            ],
+            [
+              6.584,
+              "that"
+            ],
+            [
+              6.715,
+              "deploys"
+            ],
+            [
+              7.301,
+              "the"
+            ],
+            [
+              7.405,
+              "backend"
+            ],
+            [
+              8.004,
+              "on"
+            ],
+            [
+              8.147,
+              "every"
+            ],
+            [
+              8.381,
+              "push"
+            ],
+            [
+              8.642,
+              "to"
+            ],
+            [
+              8.733,
+              "main"
+            ]
+          ],
+          "said": "It's all infrastructure as code, with 459 tests, and a CI/CD pipeline that deploys the backend on every push to main."
+        }
+      ]
+    },
+    {
+      "seconds": 14,
+      "lines": [
+        {
+          "text": "Santa Shuffle was built by three of us.",
+          "at": 1.0,
+          "file": "vo-7-0.mp3",
+          "seconds": 2.64,
+          "words": [
+            [
+              0.1,
+              "Santa"
+            ],
+            [
+              0.504,
+              "Shuffle"
+            ],
+            [
+              0.907,
+              "was"
+            ],
+            [
+              1.051,
+              "built"
+            ],
+            [
+              1.324,
+              "by"
+            ],
+            [
+              1.48,
+              "three"
+            ],
+            [
+              1.793,
+              "of"
+            ],
+            [
+              1.91,
+              "us"
+            ]
+          ],
+          "said": "Santa Shuffle was built by three of us."
+        },
+        {
+          "text": "Anshuman on AWS and deployment, Alok on the backend, and Ved on the frontend.",
+          "at": 4.2,
+          "file": "vo-7-1.mp3",
+          "seconds": 5.688,
+          "words": [
+            [
+              0.1,
+              "Anshuman"
+            ],
+            [
+              0.712,
+              "on"
+            ],
+            [
+              0.946,
+              "AWS"
+            ],
+            [
+              1.754,
+              "and"
+            ],
+            [
+              1.858,
+              "deployment"
+            ],
+            [
+              2.795,
+              "Alok"
+            ],
+            [
+              3.095,
+              "on"
+            ],
+            [
+              3.173,
+              "the"
+            ],
+            [
+              3.264,
+              "backend"
+            ],
+            [
+              4.136,
+              "and"
+            ],
+            [
+              4.254,
+              "Ved"
+            ],
+            [
+              4.527,
+              "on"
+            ],
+            [
+              4.618,
+              "the"
+            ],
+            [
+              4.709,
+              "frontend"
+            ]
+          ],
+          "said": "Anshuman on AWS and deployment, Alok on the backend, and Ved on the frontend."
+        }
+      ]
+    },
+    {
+      "seconds": 7,
+      "lines": [
+        {
+          "text": "Santa Shuffle.",
+          "at": 0.6,
+          "file": "vo-8-0.mp3",
+          "seconds": 1.872,
+          "words": [
+            [
+              0.1,
+              "Santa"
+            ],
+            [
+              0.517,
+              "Shuffle"
+            ]
+          ],
+          "said": "Santa Shuffle."
+        },
+        {
+          "text": "A Secret Santa nobody can peek at.",
+          "at": 2.7,
+          "file": "vo-8-1.mp3",
+          "seconds": 2.544,
+          "words": [
+            [
+              0.1,
+              "A"
+            ],
+            [
+              0.295,
+              "Secret"
+            ],
+            [
+              0.699,
+              "Santa"
+            ],
+            [
+              1.064,
+              "nobody"
+            ],
+            [
+              1.519,
+              "can"
+            ],
+            [
+              1.702,
+              "peek"
+            ],
+            [
+              1.975,
+              "at"
+            ]
+          ],
+          "said": "A Secret Santa nobody can peek at."
+        }
+      ]
+    }
+  ]
+}
