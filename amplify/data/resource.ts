@@ -2,7 +2,7 @@
  * Amplify Data (AppSync) schema.
  *
  * Principle: clients READ some models directly, but every write that touches another
- * person goes through a Lambda-backed custom mutation. The Sealed/Veto/Member/PublicRule
+ * person goes through a Lambda-backed custom mutation. The Sealed/Veto/Member/PublicRule/Proof
  * tables are deliberately NOT in this schema — they live in amplify/custom/sealed.ts so
  * they never appear in the GraphQL API.
  */
@@ -13,6 +13,7 @@ import { startDraw } from "../functions/draw/resource";
 import { open } from "../functions/open/resource";
 import { heal } from "../functions/heal/resource";
 import { reveal } from "../functions/reveal/resource";
+import { ship } from "../functions/ship/resource";
 
 const schema = a
   .schema({
@@ -190,6 +191,59 @@ const schema = a
       .returns(a.json()) // pairings + salts + caller's own vetoes + all receipt versions
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(reveal)),
+
+    setShipped: a
+      .mutation()
+      .arguments({
+        circleId: a.id().required(),
+        shipped: a.boolean().required(),
+        courier: a.string(),
+        trackingId: a.string(),
+        version: a.integer(),
+      })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
+
+    saveProof: a
+      .mutation()
+      .arguments({
+        circleId: a.id().required(),
+        image: a.string(),
+        type: a.string(),
+        version: a.integer(),
+      })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
+
+    setReceived: a
+      .mutation()
+      .arguments({ circleId: a.id().required(), received: a.boolean().required() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
+
+    remindShippers: a
+      .mutation()
+      .arguments({ circleId: a.id().required() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
+
+    shipments: a
+      .query()
+      .arguments({ circleId: a.id().required() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
+
+    shipmentProof: a
+      .query()
+      .arguments({ circleId: a.id().required(), giverId: a.string().required() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(ship)),
   });
 
 export type Schema = ClientSchema<typeof schema>;

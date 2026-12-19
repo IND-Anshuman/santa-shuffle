@@ -539,7 +539,7 @@ function Drawn({
           </div>
 
           {!iAmLeaving && <ReceivedSwitch circle={circle} me={me} />}
-          {isOrganizer && !LIVE && <GiftProgress circle={circle} />}
+          {isOrganizer && circle.status === "drawn" && <GiftProgress circle={circle} />}
 
           {!isOrganizer && !iAmLeaving && !revealOpen && (
             <button

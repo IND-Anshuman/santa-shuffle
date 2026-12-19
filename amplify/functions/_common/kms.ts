@@ -1,7 +1,8 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes, randomInt } from "node:crypto";
 import { DecryptCommand, EncryptCommand, KMSClient } from "@aws-sdk/client-kms";
 import type { BlockedPair, MemberId, Rng, Veto } from "../../../shared/types";
-import { rowsOf, setting, type SealedRow } from "./dynamo";
+import type { ProofType } from "../../../shared/api";
+import { rowsOf, setting, type SealedProof, type SealedRow } from "./dynamo";
 
 const PADDED_VETOES = 128;
 
@@ -13,6 +14,13 @@ type Context = Record<string, string>;
 const pairingContext = (circleId: string, giverId: string): Context => ({
   circleId,
   giverId,
+  purpose: "pairing",
+});
+
+const shipmentContext = (circleId: string, giverId: string, field: string): Context => ({
+  circleId,
+  giverId,
+  field,
   purpose: "pairing",
 });
 
@@ -63,6 +71,53 @@ export const sealPairing = (circleId: string, giverId: MemberId, pairing: Pairin
 
 export const openPairing = (circleId: string, giverId: MemberId, sealed: Uint8Array) =>
   decrypt("PAIRING_KEY_ID", pairingContext(circleId, giverId), sealed) as Promise<Pairing>;
+
+export const sealTracking = (circleId: string, giverId: MemberId, trackingId: string) =>
+  encrypt("PAIRING_KEY_ID", shipmentContext(circleId, giverId, "tracking"), JSON.stringify(trackingId));
+
+export const openTracking = (circleId: string, giverId: MemberId, sealed: Uint8Array) =>
+  decrypt("PAIRING_KEY_ID", shipmentContext(circleId, giverId, "tracking"), sealed) as Promise<string>;
+
+const proofBinding = (circleId: string, giverId: MemberId, version: number, type: ProofType) =>
+  Buffer.from([circleId, giverId, version, type].join("|"));
+
+export async function sealProof(
+  circleId: string,
+  giverId: MemberId,
+  version: number,
+  type: ProofType,
+  image: Uint8Array,
+): Promise<SealedProof> {
+  const dataKey = randomBytes(32);
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", dataKey, iv).setAAD(
+    proofBinding(circleId, giverId, version, type),
+  );
+  const body = Buffer.concat([cipher.update(image), cipher.final()]);
+  const key = await encrypt(
+    "PAIRING_KEY_ID",
+    shipmentContext(circleId, giverId, "proof"),
+    JSON.stringify(dataKey.toString("base64")),
+  );
+  return { key, iv, tag: cipher.getAuthTag(), body, type };
+}
+
+export async function openProof(
+  circleId: string,
+  giverId: MemberId,
+  version: number,
+  { key, iv, tag, body, type }: SealedProof,
+): Promise<Buffer> {
+  const dataKey = (await decrypt(
+    "PAIRING_KEY_ID",
+    shipmentContext(circleId, giverId, "proof"),
+    key,
+  )) as string;
+  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(dataKey, "base64"), iv)
+    .setAAD(proofBinding(circleId, giverId, version, type))
+    .setAuthTag(tag);
+  return Buffer.concat([decipher.update(body), decipher.final()]);
+}
 
 export const sealVetoes = (circleId: string, userId: MemberId, vetoedIds: MemberId[]) =>
   encrypt(

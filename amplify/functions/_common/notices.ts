@@ -17,6 +17,8 @@ const BODIES: Record<NoticeKind, string> = {
     "The draw is stuck on private choices. Loosening one of yours could help. Nobody else is told.",
   member_leaving: "Someone can't make it any more. Open the circle to repair the draw.",
   heal_interrupted: "The repair didn't finish, so no envelope changed. You can try again.",
+  ship_reminder:
+    "Your gift isn't marked as posted yet. Send it soon so it arrives before reveal night, then tick shipped.",
 };
 
 export function notice(

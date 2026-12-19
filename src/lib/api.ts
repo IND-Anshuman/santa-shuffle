@@ -20,10 +20,17 @@ import type {
   LeftCircle,
   Lobby,
   OpenedEnvelope,
+  ProofType,
+  ReceivedLock,
   RefusalCode,
   Reveal,
   SantaView,
+  SavedProof,
   SavedVetoes,
+  SentReminders,
+  ShipmentProof,
+  Shipments,
+  ShippedLock,
   StartedDraw,
   StartedHeal,
   WishlistItem,
@@ -68,8 +75,9 @@ const KNOWN = new Set<string>([
   'already_drawn', 'circle_closed', 'circle_full', 'circle_not_found', 'draw_in_progress',
   'envelope_changed', 'invalid_budget', 'invalid_city', 'invalid_currency', 'invalid_heal_mode',
   'invalid_name', 'invalid_reveal_date', 'invalid_rules', 'invalid_time_zone', 'invalid_vetoes',
-  'invite_invalid', 'needs_full_redraw', 'no_valid_heal', 'not_drawn_yet', 'not_leaving',
-  'not_signed_in', 'not_taking_part', 'organizer_only', 'repair_in_progress',
+  'invalid_courier', 'invalid_proof', 'invalid_tracking',
+  'invite_invalid', 'needs_full_redraw', 'no_valid_heal', 'not_bought', 'not_drawn_yet', 'not_leaving',
+  'not_shipped', 'not_signed_in', 'not_taking_part', 'organizer_only', 'repair_in_progress',
   'something_went_wrong', 'stale_run', 'too_early', 'too_few_members', 'unknown_operation',
 ]);
 
@@ -170,6 +178,49 @@ export const confirmHeal = (circleId: string, leavingId: string, mode?: HealMode
 
 export const revealPairings = (circleId: string) =>
   op<Reveal>('revealPairings', `query ($circleId: ID!) { revealPairings(circleId: $circleId) }`, { circleId });
+
+export const setShipped = (
+  circleId: string,
+  shipped: boolean,
+  details: { courier?: string; trackingId?: string },
+  version: number | null,
+) =>
+  op<ShippedLock>(
+    'setShipped',
+    `mutation ($circleId: ID!, $shipped: Boolean!, $courier: String, $trackingId: String, $version: Int) {
+      setShipped(circleId: $circleId, shipped: $shipped, courier: $courier, trackingId: $trackingId, version: $version)
+    }`,
+    { circleId, shipped, courier: details.courier ?? null, trackingId: details.trackingId ?? null, version },
+  );
+
+export const saveProof = (circleId: string, photo: { image: string; type: ProofType } | null, version: number | null) =>
+  op<SavedProof>(
+    'saveProof',
+    `mutation ($circleId: ID!, $image: String, $type: String, $version: Int) {
+      saveProof(circleId: $circleId, image: $image, type: $type, version: $version)
+    }`,
+    { circleId, image: photo?.image ?? null, type: photo?.type ?? null, version },
+  );
+
+export const setReceived = (circleId: string, received: boolean) =>
+  op<ReceivedLock>(
+    'setReceived',
+    `mutation ($circleId: ID!, $received: Boolean!) { setReceived(circleId: $circleId, received: $received) }`,
+    { circleId, received },
+  );
+
+export const remindShippers = (circleId: string) =>
+  op<SentReminders>('remindShippers', `mutation ($circleId: ID!) { remindShippers(circleId: $circleId) }`, { circleId });
+
+export const shipments = (circleId: string) =>
+  op<Shipments>('shipments', `query ($circleId: ID!) { shipments(circleId: $circleId) }`, { circleId });
+
+export const shipmentProof = (circleId: string, giverId: string) =>
+  op<ShipmentProof>(
+    'shipmentProof',
+    `query ($circleId: ID!, $giverId: String!) { shipmentProof(circleId: $circleId, giverId: $giverId) }`,
+    { circleId, giverId },
+  );
 
 // ---------- models read and written directly ----------
 
@@ -311,6 +362,11 @@ const COPY: Partial<Record<ApiError['code'], string>> = {
   invalid_reveal_date: 'Pick a reveal date between tomorrow and a year from now.',
   invalid_rules: 'One of those people has left. Refresh and try again.',
   invalid_vetoes: 'You can veto up to two people in the circle.',
+  invalid_courier: 'Choose how the gift is travelling.',
+  invalid_proof: 'That photo didn’t work. Try a JPG or PNG under 250 KB.',
+  invalid_tracking: 'Check the tracking number. Use letters, numbers and dashes only.',
+  not_bought: 'Tick “I’ve bought it” first.',
+  not_shipped: 'Tick “I’ve shipped it” first.',
   invite_invalid: 'This invite link isn’t right. Ask the organizer to share it again.',
   no_valid_heal: 'No repair works with the current rules.',
   needs_full_redraw: 'Only a full redraw works now. Check the options again.',

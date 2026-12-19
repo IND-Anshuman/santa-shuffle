@@ -23,11 +23,31 @@ vi.mock('../src/lib/api', async () => {
     setVetoes: vi.fn(),
     myNotices: vi.fn(async () => []),
     myCircleIds: vi.fn(async () => []),
+    setBought: vi.fn(),
+    setShipped: vi.fn(),
+    saveProof: vi.fn(),
+    setReceived: vi.fn(),
+    shipments: vi.fn(),
+    shipmentProof: vi.fn(),
+    remindShippers: vi.fn(),
   };
 });
 
 import * as api from '../src/lib/api';
-import { applyLobby as applyLobbyForTest, joinCircle, previewHeal, revealCircle, startDraw } from '../src/lib/live';
+import {
+  applyLobby as applyLobbyForTest,
+  joinCircle,
+  loadProof,
+  loadShipments,
+  markBought,
+  markReceived,
+  markShipped,
+  previewHeal,
+  remindShippers,
+  revealCircle,
+  saveProof,
+  startDraw,
+} from '../src/lib/live';
 import { getState, patchState } from '../src/lib/store';
 
 const C = 'c1';
@@ -46,7 +66,7 @@ const lobbyOf = (over: Partial<Lobby> = {}, members: Lobby['members'] = []): Lob
       ],
   counts: { members: 3, fewest: 3, most: 40 },
   rules: [],
-  me: { isOrganizer: false, takingPart: true, leaving: false, bought: false },
+  me: { isOrganizer: false, takingPart: true, leaving: false, bought: false, shipped: false, received: false },
   revealOpen: false,
   repairing: null,
   stalled: false,
@@ -79,7 +99,7 @@ describe('reading the lobby', () => {
     patchState({ meId: 'org' });
     applyLobbyForTest(
       lobbyOf(
-        { me: { isOrganizer: true, takingPart: true, leaving: false, bought: false } },
+        { me: { isOrganizer: true, takingPart: true, leaving: false, bought: false, shipped: false, received: false } },
         [
           { id: 'org', name: 'Org', city: 'Pune', leaving: false },
           { id: 'a', name: 'Aarav', city: 'Delhi', leaving: true },
@@ -95,7 +115,7 @@ describe('reading the lobby', () => {
     patchState({ meId: 'org' });
     applyLobbyForTest(
       lobbyOf(
-        { repairing: 'b', me: { isOrganizer: true, takingPart: true, leaving: false, bought: false } },
+        { repairing: 'b', me: { isOrganizer: true, takingPart: true, leaving: false, bought: false, shipped: false, received: false } },
         [
           { id: 'org', name: 'Org', city: 'Pune', leaving: false },
           { id: 'a', name: 'Aarav', city: 'Delhi', leaving: true },
@@ -108,7 +128,7 @@ describe('reading the lobby', () => {
   });
 
   it('a normal member only ever sees their own leaving flag', () => {
-    applyLobbyForTest(lobbyOf({ me: { isOrganizer: false, takingPart: true, leaving: true, bought: false } }, [
+    applyLobbyForTest(lobbyOf({ me: { isOrganizer: false, takingPart: true, leaving: true, bought: false, shipped: false, received: false } }, [
       { id: 'org', name: 'Org', city: 'Pune' },
       { id: 'a', name: 'Aarav', city: 'Delhi', leaving: true },
     ]));
@@ -136,7 +156,7 @@ describe('joining', () => {
 
 describe('repair preview', () => {
   beforeEach(() => {
-    applyLobbyForTest(lobbyOf({ me: { isOrganizer: true, takingPart: true, leaving: false, bought: false } }, [
+    applyLobbyForTest(lobbyOf({ me: { isOrganizer: true, takingPart: true, leaving: false, bought: false, shipped: false, received: false } }, [
       { id: 'org', name: 'Org', city: 'Pune', leaving: false },
       { id: 'a', name: 'Aarav', city: 'Delhi', leaving: true },
       { id: 'b', name: 'Bela', city: 'Goa', leaving: false },
@@ -256,5 +276,112 @@ describe('reveal night', () => {
     const out = await revealCircle(C);
     expect(out?.result.checks.find((c) => c.id === 'chain')?.ok).toBe(false);
     expect(out?.result.ok).toBe(false);
+  });
+});
+
+describe('shipping', () => {
+  const mine = () => getState().circles[0].members.find((m) => m.id === 'a')!;
+
+  beforeEach(() => {
+    patchState({ sealed: { [C]: { a: { recipientId: 'b', salt: '', version: 2 } } } });
+    applyLobbyForTest(lobbyOf({}, [
+      { id: 'org', name: 'Org', city: 'Pune' },
+      { id: 'a', name: 'Aarav', city: 'Delhi', leaving: false, shipped: false, proof: false, received: false },
+      { id: 'b', name: 'Bela', city: 'Goa' },
+    ]));
+  });
+
+  it('shows the organizer each person’s ticks, and nobody else’s for others', () => {
+    patchState({ meId: 'org' });
+    applyLobbyForTest(lobbyOf({ me: { isOrganizer: true, takingPart: true, leaving: false, bought: false, shipped: false, received: true } }, [
+      { id: 'org', name: 'Org', city: 'Pune', leaving: false, shipped: false, proof: false, received: true },
+      { id: 'a', name: 'Aarav', city: 'Delhi', leaving: false, shipped: true, proof: true, received: false },
+      { id: 'b', name: 'Bela', city: 'Goa' },
+    ]));
+    const [org, a, b] = getState().circles[0].members;
+    expect(org).toMatchObject({ shippedAt: undefined, receivedAt: expect.any(String) });
+    expect(a).toMatchObject({ shippedAt: expect.any(String), proofAt: expect.any(String), receivedAt: undefined });
+    expect(b).toMatchObject({ shippedAt: undefined, proofAt: undefined, receivedAt: undefined });
+  });
+
+  it('keeps the first time a tick was seen across refreshes', () => {
+    const tick = { id: 'a', name: 'Aarav', city: 'Delhi', shipped: true, proof: false, received: false };
+    applyLobbyForTest(lobbyOf({}, [tick]));
+    const first = mine().shippedAt;
+    applyLobbyForTest(lobbyOf({}, [tick]));
+    expect(mine().shippedAt).toBe(first);
+  });
+
+  it('sends the posting with my envelope version and keeps the details', async () => {
+    vi.mocked(api.setShipped).mockResolvedValueOnce({ shipped: true });
+    await markShipped(C, true, { courier: 'dtdc', trackingId: 'D1' });
+    expect(api.setShipped).toHaveBeenCalledWith(C, true, { courier: 'dtdc', trackingId: 'D1' }, 2);
+    expect(mine()).toMatchObject({ courier: 'dtdc', trackingId: 'D1', shippedAt: expect.any(String) });
+    vi.mocked(api.setShipped).mockResolvedValueOnce({ shipped: false });
+    await markShipped(C, false);
+    expect(mine()).toMatchObject({ shippedAt: undefined, courier: undefined, proofAt: undefined });
+  });
+
+  it('reloads the envelope when it was resealed meanwhile', async () => {
+    const { ApiError } = await import('../src/lib/api');
+    vi.mocked(api.setShipped).mockRejectedValueOnce(new ApiError('envelope_changed'));
+    vi.mocked(api.santaView).mockResolvedValueOnce({
+      recipient: { id: 'org', name: 'Org', city: 'Pune' },
+      wishlist: { items: [], neverBuy: [] },
+      budget: { min: 500, max: 1000, currency: 'INR' },
+      revealDate: '2026-12-25', shipBy: '2026-12-18', bought: false, version: 3,
+    });
+    await expect(markShipped(C, true)).rejects.toThrow();
+    expect(api.santaView).toHaveBeenCalledWith(C);
+    expect(getState().sealed[C].a).toMatchObject({ recipientId: 'org', version: 3 });
+  });
+
+  it('un-buying clears the posting too', async () => {
+    vi.mocked(api.setBought).mockResolvedValue({ bought: true });
+    vi.mocked(api.setShipped).mockResolvedValueOnce({ shipped: true });
+    await markBought(C, true);
+    await markShipped(C, true, { courier: 'hand' });
+    await markBought(C, false);
+    expect(mine()).toMatchObject({ boughtAt: undefined, shippedAt: undefined, courier: undefined });
+  });
+
+  it('saves and removes a receipt photo', async () => {
+    vi.mocked(api.saveProof).mockResolvedValue({ proof: true });
+    await saveProof(C, { type: 'image/jpeg', image: '/9j/' });
+    expect(api.saveProof).toHaveBeenCalledWith(C, { type: 'image/jpeg', image: '/9j/' }, 2);
+    expect(mine().proofAt).toEqual(expect.any(String));
+    await saveProof(C, null);
+    expect(api.saveProof).toHaveBeenLastCalledWith(C, null, 2);
+    expect(mine().proofAt).toBeUndefined();
+  });
+
+  it('opens a receipt photo as an image', async () => {
+    vi.mocked(api.shipmentProof).mockResolvedValueOnce({ giverId: 'a', type: 'image/png', image: 'iVBO' });
+    expect(await loadProof(C, 'a')).toBe('data:image/png;base64,iVBO');
+  });
+
+  it('fills in my own posting from the server and lists what I may see', async () => {
+    vi.mocked(api.shipments).mockResolvedValueOnce({
+      shipments: [
+        { giverId: 'a', recipientId: null, shippedAt: '2026-12-10T00:00:00Z', courier: 'india-post', trackingId: 'EE1IN', proofAt: null },
+      ],
+    });
+    const seen = await loadShipments(C);
+    expect(seen).toEqual([
+      { giverId: 'a', recipientId: undefined, shippedAt: '2026-12-10T00:00:00Z', courier: 'india-post', trackingId: 'EE1IN', proofAt: undefined },
+    ]);
+    expect(mine()).toMatchObject({ shippedAt: '2026-12-10T00:00:00Z', courier: 'india-post', trackingId: 'EE1IN' });
+  });
+
+  it('ticks arrival on the server', async () => {
+    vi.mocked(api.setReceived).mockResolvedValue({ received: true });
+    await markReceived(C, true);
+    expect(api.setReceived).toHaveBeenCalledWith(C, true);
+    expect(mine().receivedAt).toEqual(expect.any(String));
+  });
+
+  it('reports how many people were reminded', async () => {
+    vi.mocked(api.remindShippers).mockResolvedValueOnce({ reminded: 3 });
+    expect(await remindShippers(C)).toBe(3);
   });
 });

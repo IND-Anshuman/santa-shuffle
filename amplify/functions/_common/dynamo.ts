@@ -8,6 +8,7 @@ import {
   TransactWriteCommand,
   type TransactWriteCommandInput,
 } from "@aws-sdk/lib-dynamodb";
+import type { CourierId, ProofType } from "../../../shared/api";
 import type { CircleStatus, Commitment, HealMode, MemberId, Receipt } from "../../../shared/types";
 
 export interface Staged {
@@ -55,6 +56,28 @@ export interface MemberRow {
   leftAt?: string;
   boughtAt?: string;
   resealed?: number;
+  shippedAt?: string;
+  courier?: CourierId;
+  tracking?: Uint8Array;
+  proofAt?: string;
+  receivedAt?: string;
+}
+
+export const SHIPPING = ["shippedAt", "courier", "tracking", "proofAt"];
+
+export interface SealedProof {
+  key: Uint8Array;
+  iv: Uint8Array;
+  tag: Uint8Array;
+  body: Uint8Array;
+  type: ProofType;
+}
+
+export interface ProofRow extends SealedProof {
+  circleId: string;
+  giverId: MemberId;
+  version: number;
+  expiresAt: number;
 }
 
 export interface RuleRow {
@@ -93,6 +116,7 @@ interface Rows {
   Receipt: Receipt & { circleId: string };
   Wishlist: WishlistRow;
   Notice: { id: string };
+  Proof: ProofRow;
 }
 
 export type Table = keyof Rows;
@@ -106,6 +130,7 @@ const TABLES: Record<Table, string> = {
   Receipt: "RECEIPT_TABLE",
   Wishlist: "WISHLIST_TABLE",
   Notice: "NOTICE_TABLE",
+  Proof: "PROOF_TABLE",
 };
 
 export function setting(name: string): string {
@@ -134,6 +159,17 @@ export async function circleRow(circleId: string): Promise<CircleRow | undefined
     }),
   );
   return Item as CircleRow | undefined;
+}
+
+export async function proofRow(circleId: string, giverId: MemberId): Promise<ProofRow | undefined> {
+  const { Item } = await dynamo().send(
+    new GetCommand({
+      TableName: tableName("Proof"),
+      Key: { circleId, giverId },
+      ConsistentRead: true,
+    }),
+  );
+  return Item as ProofRow | undefined;
 }
 
 export async function rowsOf<T extends Exclude<Table, "Circle" | "Notice">>(

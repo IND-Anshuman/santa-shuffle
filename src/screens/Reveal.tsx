@@ -23,7 +23,7 @@ import { Ring, type RingLink } from "../components/Ring";
 import { Stamp, WaxSeal } from "../components/postal";
 import { GiftBurst } from "../components/christmas";
 import { DancingSanta } from "../components/santas";
-import { GiftProgress, ReceivedSwitch } from "../components/Shipping";
+import { GiftProgress, ReceivedSwitch, ShipmentLog } from "../components/Shipping";
 import { useReducedMotion } from "motion/react";
 import { NotInCircle, useCircle } from "./useCircle";
 
@@ -256,7 +256,8 @@ export default function Reveal() {
           </Card>
 
           {done && ok && <ReceivedSwitch circle={circle} me={me} />}
-          {done && ok && circle.organizerId === meId && !LIVE && <GiftProgress circle={circle} />}
+          {done && ok && circle.organizerId === meId && <GiftProgress circle={circle} />}
+          {done && ok && <ShipmentLog circle={circle} meId={meId} />}
 
           {done && data && (
             <Card>

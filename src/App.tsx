@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { LIVE, ensureReceipts, useStore } from './lib/store';
@@ -7,6 +7,8 @@ import { WaxSeal } from './components/postal';
 import { SantaDefs } from './components/santas';
 import { SnowPlay } from './components/SnowPlay';
 import { PlayTips } from './components/PlayTips';
+import { FirstLaunch } from './components/Guide';
+import { guideSeen } from './lib/guide';
 import { ToastProvider } from './components/Toast';
 import Home from './screens/Home';
 import SignIn from './screens/SignIn';
@@ -34,6 +36,8 @@ function ScrollToTop() {
 export default function App() {
   const meId = useStore((s) => s.meId);
   const ready = useStore((s) => s.ready);
+  const [guided, setGuided] = useState(guideSeen);
+  const guideDone = useCallback(() => setGuided(true), []);
 
   useEffect(() => {
     if (LIVE) void boot();
@@ -66,7 +70,7 @@ export default function App() {
         <SantaDefs />
         <ScrollToTop />
         <SnowPlay />
-        <PlayTips />
+        {guided ? <PlayTips /> : <FirstLaunch onDone={guideDone} />}
         {!meId ? (
           <SignIn />
         ) : (

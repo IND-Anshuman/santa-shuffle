@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Mail, RefreshCw, UserMinus, UserPlus, Lock } from 'lucide-react';
+import { AlertTriangle, Mail, Package, RefreshCw, UserMinus, UserPlus, Lock } from 'lucide-react';
 import { markNoticesRead, useStore } from '../lib/store';
 import { timeAgo } from '../lib/format';
 import type { NoticeKind } from '../lib/types';
@@ -13,6 +13,7 @@ const icons: Record<NoticeKind, React.ReactNode> = {
   'draw-failed': <AlertTriangle size={18} aria-hidden />,
   'veto-relax': <Lock size={18} aria-hidden />,
   joined: <UserPlus size={18} aria-hidden />,
+  'ship-reminder': <Package size={18} aria-hidden />,
 };
 
 export function NoticesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
